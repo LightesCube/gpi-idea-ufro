@@ -1,3 +1,9 @@
+# Navegadores y curl no envían SNI cuando se entra por IP: sin esto Caddy no sabe qué certificado usar
+# y corta la conexión ("tlsv1 alert internal error").
+{
+	default_sni {$GPI_SITIO}
+}
+
 # Entrada HTTPS de GPI en el servidor (C-06). La usa infra/docker-compose.servidor.yml en lugar de la del despliegue
 # oficial, que queda sin cambios. GPI_SITIO es el dominio o la IP pública; GPI_TLS es «internal» (certificado propio,
 # para una IP o mientras no haya dominio) o un correo (certificado de Let's Encrypt para un dominio).
