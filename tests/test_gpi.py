@@ -525,10 +525,26 @@ def test_panel_con_usuarios(tmp_path, cfg, entorno, monkeypatch):
         srv.shutdown()
 
 
-def test_estados_sin_proyectos_no_falla(monkeypatch):
+def test_colecciones_sin_proyectos_no_fallan(monkeypatch):
     from gpi.cliente import OpenProject, ErrorOpenProject
     op = OpenProject("http://x", "k")
-    def negar(*a, **k):
-        raise ErrorOpenProject("GET /api/v3/statuses → HTTP 403", 403)
-    monkeypatch.setattr(op, "paginar", negar)
-    assert op.estados() == [] and op.hrefs_cerrados() == set() and op.estado_cerrado() is None
+    def get(ruta, **params):
+        if ruta.startswith("/api/v3/projects"):
+            return {"total": 0, "_embedded": {"elements": []}}
+        raise ErrorOpenProject(f"GET {ruta} → HTTP 403", 403)
+    monkeypatch.setattr(op, "get", get)
+    assert op.estados() == [] and op.hrefs_cerrados() == set()
+    assert list(op.paginar("/api/v3/work_packages")) == []
+
+
+def test_403_con_proyectos_se_informa(monkeypatch):
+    import pytest
+    from gpi.cliente import OpenProject, ErrorOpenProject
+    op = OpenProject("http://x", "k")
+    def get(ruta, **params):
+        if ruta.startswith("/api/v3/projects"):
+            return {"total": 3, "_embedded": {"elements": []}}
+        raise ErrorOpenProject(f"GET {ruta} → HTTP 403", 403)
+    monkeypatch.setattr(op, "get", get)
+    with pytest.raises(ErrorOpenProject):
+        list(op.paginar("/api/v3/work_packages"))

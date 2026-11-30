@@ -52,10 +52,25 @@ class OpenProject:
     def patch(self, ruta: str, cuerpo: dict, **params) -> dict[str, Any]:
         return self._req("PATCH", ruta, data=json.dumps(cuerpo), params=params or None)
 
+    def _sin_proyectos(self) -> bool:
+        try:
+            datos = self.get("/api/v3/projects", pageSize=1)
+        except ErrorOpenProject:
+            return False
+        return not datos.get("total", 0)
+
     def paginar(self, ruta: str, page_size: int = 100, **params) -> Iterator[dict[str, Any]]:
         offset = 1
         while True:
-            datos = self.get(ruta, pageSize=page_size, offset=offset, **params)
+            try:
+                datos = self.get(ruta, pageSize=page_size, offset=offset, **params)
+            except ErrorOpenProject as e:
+                # Mientras no hay ningún proyecto activo (instalación nueva sin la muestra), OpenProject
+                # niega con 403 las colecciones que dependen de permisos de proyecto, como estados y
+                # paquetes de trabajo. En ese caso la colección está vacía; cualquier otro 403 se informa.
+                if e.estado == 403 and not ruta.startswith("/api/v3/projects") and self._sin_proyectos():
+                    return
+                raise
             elementos = datos.get("_embedded", {}).get("elements", [])
             yield from elementos
             if not elementos or offset * page_size >= datos.get("total", 0):
@@ -86,14 +101,7 @@ class OpenProject:
         return self._lista("tipos", "/api/v3/types")
 
     def estados(self) -> list[dict[str, Any]]:
-        try:
-            return self._lista("estados", "/api/v3/statuses")
-        except ErrorOpenProject as e:
-            # OpenProject niega el catálogo de estados (403) mientras no haya ningún proyecto activo,
-            # como ocurre en una instalación nueva sin la muestra. Sin proyectos no hay hitos que clasificar.
-            if e.estado == 403:
-                return []
-            raise
+        return self._lista("estados", "/api/v3/statuses")
 
     def roles(self) -> list[dict[str, Any]]:
         return self._lista("roles", "/api/v3/roles")
