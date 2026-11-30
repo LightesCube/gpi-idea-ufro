@@ -14,7 +14,10 @@ SITIO=$(grep -E '^GPI_SITIO=' .env 2>/dev/null | head -1 | cut -d= -f2-)
 if [ -n "$SITIO" ]; then
   DC+=(-f infra/docker-compose.servidor.yml)
   URL="https://${SITIO}"; PANEL="https://${SITIO}/panel/"
-  CURL_K="-k"   # el certificado propio (tls internal) no está en el almacén del sistema
+  # -k: el certificado propio (tls internal) no está en el almacén del sistema.
+  # --connect-to: la comprobación entra por el propio equipo; si la IP pública está tras un NAT,
+  # el servidor no siempre puede llegar a sí mismo por ella.
+  CURL_K="-k --connect-to ${SITIO}:443:127.0.0.1:443"
 fi
 
 azul()  { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
