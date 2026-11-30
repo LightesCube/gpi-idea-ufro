@@ -16,7 +16,7 @@ rendición.
 
 | Documento | Archivo | Para qué sirve |
 |---|---|---|
-| Informe de titulación (Entrega 3, v10) | [PDF](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v10.pdf) · [Word](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v10.docx) | Problema, metodología, resultados y discusión. El Anexo C reúne las vistas del panel |
+| Informe de titulación (Entrega 3, v11) | [PDF](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v11.pdf) · [Word](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v11.docx) | Problema, metodología, resultados y discusión. El Anexo C reúne las vistas del panel |
 | Especificación de requisitos (SRS), Revisión 4.0 | [PDF](docs/srs/SRS_GPI_Rev4.0.pdf) · [Word](docs/srs/SRS_GPI_Rev4.0.docx) | Requisitos RF-01 a RF-13 y RNF-01 a RNF-08, casos de uso, pruebas P-01 a P-13 y acuerdos |
 | Documento de arquitectura, Revisión 2.0 | [PDF](docs/arquitectura/Arquitectura_GPI_Rev2.0.pdf) · [Word](docs/arquitectura/Arquitectura_GPI_Rev2.0.docx) | Vistas 4+1, componentes C-01 a C-06, decisiones DA-01 a DA-09, calidad y riesgos |
 | Vistas del panel | [docs/diseno/](docs/diseno/) · [Figma](https://www.figma.com/design/IvQJZd5PbabKcGR444IFOz) | Las nueve pantallas, el mapa de navegación, el ciclo de un hito y la escalera de avisos |
@@ -119,11 +119,16 @@ El formato de la planilla, con una fila por hito, está en [`datos/LEEME.md`](da
 - Las personas se cargan con identificadores anonimizados. La tabla de correspondencia queda en poder de la
   coordinación (Ley 19.628).
 
-## Despliegue de evaluación
+## Despliegue de evaluación y servidor definitivo
 
-El prototipo se instalará en un servidor virtual de la universidad: Ubuntu Server 24.04 LTS, 4 vCPU, 8 GB de memoria y
-100 GB SSD. Allí se ejecuta `./gpi instalar --sin-muestra` y se ajustan en `.env` el nombre del servidor, HTTPS, la ruta
-`/panel` y el SMTP institucional (puerto 587). El detalle está en la sección 7 del documento de arquitectura.
+Durante la evaluación (diciembre de 2026) el prototipo corre en un servidor virtual temporal de la universidad
+(Ubuntu Server 24.04 LTS, 4 vCPU, 8 GB, 100 GB SSD). Se instala con `./gpi servidor <IP o dominio>` y
+`./gpi instalar --sin-muestra`; el SMTP institucional (puerto 587) se ajusta en `.env`.
+
+Ese servidor se eliminará al término del segundo semestre de 2026, así que sus respaldos se descargan periódicamente a
+un equipo externo. La instalación definitiva es un computador del instituto: se instala igual, se restaura el último
+respaldo con `./gpi restaurar` y se programa el respaldo diario en un disco independiente. El detalle está en la
+sección 7 del documento de arquitectura y en la sección 4.5.1 del informe.
 
 ## Autor
 
