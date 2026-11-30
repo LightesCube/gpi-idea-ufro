@@ -72,6 +72,12 @@ class Config:
         self.panel_base = "/" + os.environ.get("GPI_PANEL_BASE", "").strip("/") if os.environ.get("GPI_PANEL_BASE", "").strip("/") else ""
 
     # -- catálogos normalizados ------------------------------------------------
+    # ---- usuarios del panel (mismo usuario y clave que en OpenProject; ./gpi usuario)
+    @property
+    def cuentas_panel(self):
+        from .usuarios import Usuarios
+        return Usuarios(Path(os.environ.get("GPI_USUARIOS") or RAIZ / "datos" / "usuarios.json"))
+
     # ---- destinatarios adicionales de los avisos (se administran desde el panel o con ./gpi correo)
     @property
     def ruta_destinatarios(self) -> Path:

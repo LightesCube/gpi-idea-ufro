@@ -369,6 +369,9 @@ def _servidor(cfg, op, monkeypatch, clave=""):
     monkeypatch.setattr(cfg, "op_url", op.url)
     monkeypatch.setattr(cfg, "op_api_key", sim.API_KEY)
     monkeypatch.setattr(cfg, "panel_clave", clave)
+    # aísla las pruebas de los usuarios reales del equipo (datos/usuarios.json)
+    import os
+    monkeypatch.setenv("GPI_USUARIOS", os.environ.get("GPI_USUARIOS") or os.path.join(os.path.dirname(__file__), "_sin_usuarios.json"))
     srv = ThreadingHTTPServer(("127.0.0.1", 0), panel.crear_manejador(cfg, panel.Datos(cfg)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_address[1]}"
@@ -474,3 +477,49 @@ def test_panel_con_clave(tmp_path, cfg, entorno, monkeypatch):
     finally:
         srv.shutdown()
 
+
+
+# ------------------------------------------------------------- RF-12, RNF-02: usuarios del panel
+def test_usuarios_clave_derivada_y_verificacion(tmp_path):
+    from gpi.usuarios import Usuarios
+    u = Usuarios(tmp_path / "usuarios.json")
+    u.fijar("Fabiola", "ClaveDePrueba1", "Fabiola Prueba")
+    texto = (tmp_path / "usuarios.json").read_text(encoding="utf-8")
+    assert "ClaveDePrueba1" not in texto  # la clave nunca se guarda en claro
+    assert u.verificar("fabiola", "ClaveDePrueba1") == "Fabiola Prueba"
+    assert u.verificar("FABIOLA", "ClaveDePrueba1") == "Fabiola Prueba"
+    assert u.verificar("fabiola", "otra-clave-x") is None
+    assert u.verificar("nadie", "ClaveDePrueba1") is None
+    with pytest.raises(ValueError):
+        u.fijar("corta", "123")
+    assert u.quitar("fabiola") and not u.hay()
+
+
+def test_panel_con_usuarios(tmp_path, cfg, entorno, monkeypatch):
+    import urllib.request
+    from gpi.usuarios import Usuarios
+    op, _ = entorno
+    cargar(tmp_path, cfg, op)
+    monkeypatch.setenv("GPI_USUARIOS", str(tmp_path / "usuarios.json"))
+    Usuarios(tmp_path / "usuarios.json").fijar("fabiola", "ClaveDePrueba1", "Fabiola Prueba")
+    srv, base = _servidor(cfg, op, monkeypatch, clave="secreto-de-firma")
+    try:
+        sin = urllib.request.build_opener(_SinRedireccion)
+        assert 'name="usuario"' in urllib.request.urlopen(base + "/login").read().decode()
+        with pytest.raises(urllib.error.HTTPError) as ex:  # la clave única ya no sirve
+            sin.open(base + "/login", data=b"clave=secreto-de-firma")
+        assert "clave_mal" in ex.value.headers["Location"]
+        with pytest.raises(urllib.error.HTTPError) as ex:
+            sin.open(base + "/login", data=b"usuario=Fabiola&clave=mala-clave-x")
+        assert "clave_mal" in ex.value.headers["Location"]
+        with pytest.raises(urllib.error.HTTPError) as ex:
+            sin.open(base + "/login", data=b"usuario=Fabiola&clave=ClaveDePrueba1")
+        cookie = ex.value.headers["Set-Cookie"].split(";")[0]
+        pagina = urllib.request.urlopen(urllib.request.Request(base + "/", headers={"Cookie": cookie})).read().decode()
+        assert "Fabiola Prueba" in pagina and "Salir" in pagina
+        # una cookie emitida para otro usuario o alterada no sirve
+        falsa = cookie.replace("fabiola", "admin")
+        with pytest.raises(urllib.error.HTTPError):
+            sin.open(urllib.request.Request(base + "/", headers={"Cookie": falsa}))
+    finally:
+        srv.shutdown()

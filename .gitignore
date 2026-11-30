@@ -13,3 +13,5 @@ datos/*.csv
 !datos/muestra_sintetica.csv
 # Correos de los destinatarios de avisos: datos personales, no se versionan
 datos/destinatarios.json
+# Usuarios del panel (claves derivadas con PBKDF2): no se versionan
+datos/usuarios.json

@@ -59,9 +59,18 @@ minutos. Al terminar muestra las direcciones y las claves:
 
 | Qué | Dónde |
 |---|---|
-| Panel de la cartera | http://localhost:8090 (clave en `.env` → `GPI_PANEL_CLAVE`) |
-| OpenProject | http://localhost:8080 (usuario `admin`, clave en `.env` → `GPI_ADMIN_PASSWORD`) |
+| Panel de la cartera | http://localhost:8090 |
+| OpenProject | http://localhost:8080 |
 | Buzón de correo de pruebas | http://localhost:8025 (aquí llegan todos los avisos) |
+
+Después se crean los usuarios. Cada uno entra con **el mismo usuario y la misma clave** al panel y a OpenProject:
+
+```bash
+./gpi usuario admin                                # cambia la clave del administrador
+./gpi usuario fabiola "Fabiola Apellido" correo@ufrontera.cl   # crea un usuario nuevo
+```
+
+La orden pide la clave dos veces (mínimo 10 caracteres) sin mostrarla en pantalla.
 
 Para revisar solo las pruebas automáticas, sin Docker: `pip install -r requirements.txt && python -m pytest -q`.
 
@@ -104,7 +113,8 @@ El formato de la planilla, con una fila por hito, está en [`datos/LEEME.md`](da
 ## Seguridad y datos personales
 
 - `.env` contiene los secretos y nunca se versiona (RNF-03). `.env.example` solo muestra las variables.
-- El panel pide una clave y firma la sesión. Los cambios que hace (marcar un hito como cumplido, reabrirlo y actualizar
+- Cada persona entra al panel con su usuario y clave, los mismos de OpenProject (`./gpi usuario`). El panel guarda
+  solo una derivación de la clave (PBKDF2 con sal), en `datos/usuarios.json`, que no se versiona, y firma la sesión. Los cambios que hace (marcar un hito como cumplido, reabrirlo y actualizar
   el estado o el saldo) se guardan en OpenProject y quedan en su historial.
 - Las personas se cargan con identificadores anonimizados. La tabla de correspondencia queda en poder de la
   coordinación (Ley 19.628).

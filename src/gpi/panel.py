@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import html
 import json
+import os
 import threading
 import time
 from datetime import date, datetime
@@ -37,7 +38,7 @@ MENSAJES = {
     "correo_mal": "!Ese correo no parece válido. Revísalo e inténtalo de nuevo.",
     "prueba_ok": "Correo de prueba enviado. Revisa la bandeja de entrada (y la carpeta de spam).",
     "prueba_mal": "!No se pudo enviar el correo de prueba. Revisa la configuración SMTP del archivo .env.",
-    "clave_mal": "!La clave no es correcta.",
+    "clave_mal": "!El usuario o la clave no son correctos.",
 }
 
 
@@ -167,14 +168,24 @@ setTimeout(()=>{if(!document.querySelector('input:focus,select:focus'))location.
 class Vista:
     """Construye las páginas del panel. B es el prefijo de ruta cuando el panel está detrás del proxy."""
 
-    def __init__(self, cfg: Config):
+    def __init__(self, cfg: Config, sesion=None):
         self.cfg = cfg
+        self.sesion = sesion
+        self._hilo = threading.local()
         self.B = cfg.panel_base
         pn = cfg.panel
         self.titulo = pn.get("titulo", "Gestor de Proyectos")
         self.inst = pn.get("institucion", "iDEA UFRO")
         self.mon = pn.get("moneda", "$")
         self.css = CSS.replace("--p:#1f2933", f"--p:{pn.get('color_principal', '#1f2933')}").replace("--a:#e6007e", f"--a:{pn.get('color_acento', '#e6007e')}")
+
+    @property
+    def usuario_actual(self) -> str:
+        return getattr(self._hilo, "login", "")
+
+    @usuario_actual.setter
+    def usuario_actual(self, login: str) -> None:
+        self._hilo.login = login
 
     def url(self, ruta: str) -> str:
         return self.B + ruta
@@ -187,8 +198,12 @@ class Vista:
             enlaces = [("inicio", "/", "Inicio"), ("proyectos", "/proyectos", "Proyectos"), ("equipo", "/equipo", "Responsables"),
                        ("correos", "/correos", "Correos y avisos"), ("ayuda", "/ayuda", "Ayuda")]
             nav = "".join(f'<a href="{self.url(r)}" class="{"activo" if k == activo else ""}">{t}</a>' for k, r, t in enlaces)
-            salir = (f'<form class="en" method="post" action="{self.url("/salir")}"><button class="btn link" type="submit">Salir</button></form>'
-                     if self.cfg.panel_clave else "")
+            protegido = self.sesion.protegido if self.sesion is not None else bool(self.cfg.panel_clave)
+            quien = ""
+            if self.usuario_actual:
+                quien = f'<span class="mut" title="Sesión iniciada">{e(self.cfg.cuentas_panel.nombre(self.usuario_actual))}</span>'
+            salir = (f'{quien}<form class="en" method="post" action="{self.url("/salir")}"><button class="btn link" type="submit">Salir</button></form>'
+                     if protegido else "")
             menu = (f'<nav>{nav}</nav><a class="btn sec peq" href="{e(self.cfg.op_url_publica)}/projects" target="_blank" rel="noopener">'
                     f'Abrir OpenProject</a>{salir}')
         cab = (f'<header><div class="barra"><a href="{self.url("/")}" style="text-decoration:none">{logo}</a>'
@@ -211,8 +226,16 @@ class Vista:
     def login(self, mensaje: str = "") -> str:
         logo = f'<img src="{self.url("/logo")}" alt="{e(self.inst)}">' if ruta_logo() else f"<h2>{e(self.inst)}</h2>"
         aviso = f'<div class="aviso mal">{e(mensaje.lstrip("!"))}</div>' if mensaje else ""
-        cuerpo = (f'<div class="login">{logo}<h1 style="font-size:20px">{e(self.titulo)}</h1><p class="mut">Ingresa la clave del panel.</p>{aviso}'
-                  f'<form method="post" action="{self.url("/login")}"><input type="password" name="clave" required autofocus aria-label="Clave" placeholder="Clave">'
+        con_usuarios = self.sesion is not None and self.sesion.con_usuarios
+        if con_usuarios:
+            indicacion = "Entra con tu usuario y clave (los mismos de OpenProject)."
+            campos = ('<input type="text" name="usuario" required autofocus autocomplete="username" aria-label="Usuario" placeholder="Usuario" style="margin-bottom:0">'
+                      '<input type="password" name="clave" required autocomplete="current-password" aria-label="Clave" placeholder="Clave">')
+        else:
+            indicacion = "Ingresa la clave del panel."
+            campos = '<input type="password" name="clave" required autofocus aria-label="Clave" placeholder="Clave">'
+        cuerpo = (f'<div class="login">{logo}<h1 style="font-size:20px">{e(self.titulo)}</h1><p class="mut">{indicacion}</p>{aviso}'
+                  f'<form method="post" action="{self.url("/login")}">{campos}'
                   '<button class="btn" type="submit">Entrar</button></form></div>')
         return (f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>Entrar · {e(self.titulo)}</title><style>{self.css}</style></head><body><div class="franja"></div>{cuerpo}</body></html>')
@@ -477,32 +500,60 @@ class Datos:
 
 
 class Sesion:
-    """Sesión firmada con la clave del panel. Sin clave configurada, el panel no pide acceso."""
+    """Sesión firmada (HMAC) que guarda el usuario. Con usuarios definidos se entra con usuario y clave;
+    sin usuarios, con la clave única GPI_PANEL_CLAVE; sin nada, el panel no pide acceso (solo uso local)."""
 
     DURACION = 12 * 3600
 
-    def __init__(self, clave: str):
+    def __init__(self, clave: str, usuarios=None):
         self.clave = clave.encode()
+        self.usuarios = usuarios
+        self.secreto = self.clave or os.urandom(32)
 
-    def _firma(self, vence: str) -> str:
-        return hmac.new(self.clave, f"gpi-panel|{vence}".encode(), hashlib.sha256).hexdigest()
+    @property
+    def con_usuarios(self) -> bool:
+        return bool(self.usuarios is not None and self.usuarios.hay())
 
-    def emitir(self) -> str:
+    @property
+    def protegido(self) -> bool:
+        return self.con_usuarios or bool(self.clave)
+
+    def _firma(self, vence: str, login: str) -> str:
+        return hmac.new(self.secreto, f"gpi-panel|{vence}|{login}".encode(), hashlib.sha256).hexdigest()
+
+    def emitir(self, login: str = "") -> str:
         vence = str(int(time.time()) + self.DURACION)
-        return f"{vence}.{self._firma(vence)}"
+        return f"{vence}.{login}.{self._firma(vence, login)}"
+
+    def usuario(self, valor: str) -> str | None:
+        """Login de la sesión válida ('' si se entró con la clave única); None si no es válida."""
+        if not self.protegido:
+            return ""
+        partes = (valor or "").split(".")
+        if len(partes) != 3:
+            return None
+        vence, login, firma = partes
+        if not (vence.isdigit() and int(vence) > time.time() and hmac.compare_digest(firma, self._firma(vence, login))):
+            return None
+        if self.con_usuarios and not login:
+            return None
+        return login
 
     def valida(self, valor: str) -> bool:
-        if not self.clave:
-            return True
-        vence, _, firma = (valor or "").partition(".")
-        return vence.isdigit() and int(vence) > time.time() and hmac.compare_digest(firma, self._firma(vence))
+        return self.usuario(valor) is not None
 
-    def clave_correcta(self, intento: str) -> bool:
-        return hmac.compare_digest(hashlib.sha256(intento.encode()).digest(), hashlib.sha256(self.clave).digest())
+    def entrar(self, login: str, clave: str) -> str | None:
+        """Devuelve el login aceptado ('' con clave única) o None."""
+        if self.con_usuarios:
+            return self.usuarios.normalizar(login) if self.usuarios.verificar(login, clave) else None
+        if self.clave and hmac.compare_digest(hashlib.sha256(clave.encode()).digest(), hashlib.sha256(self.clave).digest()):
+            return ""
+        return None
 
 
 def crear_manejador(cfg: Config, datos: Datos):
-    vista, sesion = Vista(cfg), Sesion(cfg.panel_clave)
+    sesion = Sesion(cfg.panel_clave, cfg.cuentas_panel)
+    vista = Vista(cfg, sesion)
     B = cfg.panel_base
 
     class M(BaseHTTPRequestHandler):
@@ -546,7 +597,9 @@ def crear_manejador(cfg: Config, datos: Datos):
             return ""
 
         def _autorizado(self) -> bool:
-            return sesion.valida(self._cookie())
+            login = sesion.usuario(self._cookie())
+            vista.usuario_actual = login or ""
+            return login is not None
 
         def do_GET(self):
             ruta, q = self._ruta()
@@ -610,8 +663,9 @@ def crear_manejador(cfg: Config, datos: Datos):
             ruta, _ = self._ruta()
             segura = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
             if ruta == "/login":
-                if sesion.clave_correcta(f.get("clave", "")):
-                    return self._ir("/", extra={"Set-Cookie": f"gpi_sesion={sesion.emitir()}; Path={B or '/'}; HttpOnly; SameSite=Lax{segura}"})
+                login = sesion.entrar(f.get("usuario", ""), f.get("clave", ""))
+                if login is not None:
+                    return self._ir("/", extra={"Set-Cookie": f"gpi_sesion={sesion.emitir(login)}; Path={B or '/'}; HttpOnly; SameSite=Lax{segura}"})
                 time.sleep(1)
                 return self._ir("/login", "clave_mal")
             if ruta == "/salir":
@@ -662,7 +716,9 @@ def crear_manejador(cfg: Config, datos: Datos):
 
 def servir(cfg: Config, puerto: int = 8090, anfitrion: str = "0.0.0.0") -> None:
     srv = ThreadingHTTPServer((anfitrion, puerto), crear_manejador(cfg, Datos(cfg)))
-    acceso = "con clave" if cfg.panel_clave else "SIN CLAVE (defínela en GPI_PANEL_CLAVE antes de publicarlo)"
+    n = len(cfg.cuentas_panel.listar())
+    acceso = (f"con usuario y clave ({n} usuario(s))" if n else "con clave única" if cfg.panel_clave
+              else "SIN CLAVE (crea un usuario con ./gpi usuario antes de publicarlo)")
     print(f"{datetime.now():%Y-%m-%d %H:%M} Panel GPI en el puerto {puerto}{cfg.panel_base or ''} · acceso {acceso} · "
           f"logo: {ruta_logo() or 'no hay (deja config/logo.png)'}", flush=True)
     srv.serve_forever()

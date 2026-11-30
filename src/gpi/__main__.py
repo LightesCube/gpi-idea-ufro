@@ -229,6 +229,28 @@ def cmd_programador(cfg: Config, _a) -> int:
         time.sleep(300)
 
 
+def cmd_usuario(cfg: Config, a) -> int:
+    u = cfg.cuentas_panel
+    if a.accion == "listar":
+        lista = u.listar()
+        print("Usuarios del panel:" if lista else "No hay usuarios: el panel usa la clave única GPI_PANEL_CLAVE.")
+        for x in lista:
+            print(f"  {x['login']:<16} {x['nombre']}")
+        return 0
+    if not a.login:
+        print("Indica el usuario."); return 1
+    if a.accion == "quitar":
+        print("Usuario quitado del panel." if u.quitar(a.login) else "Ese usuario no existe en el panel.")
+        return 0
+    clave = sys.stdin.readline().rstrip("\n")  # la clave llega por la entrada estándar, nunca como argumento
+    try:
+        u.fijar(a.login, clave, a.nombre or "")
+    except ValueError as e:
+        print(f"No se guardó: {e}"); return 1
+    print(f"Usuario «{u.normalizar(a.login)}» listo en el panel.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="gpi", description="Gestor de Proyectos iDEA UFRO — componentes propios")
     sub = ap.add_subparsers(dest="orden", required=True)
@@ -247,6 +269,10 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("correo")
     c.add_argument("accion", choices=["listar", "agregar", "quitar"])
     c.add_argument("direccion", nargs="?")
+    c = sub.add_parser("usuario")
+    c.add_argument("accion", choices=["fijar", "quitar", "listar"])
+    c.add_argument("login", nargs="?")
+    c.add_argument("--nombre", default="")
     a = ap.parse_args(argv)
     cfg = Config()
     try:
