@@ -86,7 +86,14 @@ class OpenProject:
         return self._lista("tipos", "/api/v3/types")
 
     def estados(self) -> list[dict[str, Any]]:
-        return self._lista("estados", "/api/v3/statuses")
+        try:
+            return self._lista("estados", "/api/v3/statuses")
+        except ErrorOpenProject as e:
+            # OpenProject niega el catálogo de estados (403) mientras no haya ningún proyecto activo,
+            # como ocurre en una instalación nueva sin la muestra. Sin proyectos no hay hitos que clasificar.
+            if e.estado == 403:
+                return []
+            raise
 
     def roles(self) -> list[dict[str, Any]]:
         return self._lista("roles", "/api/v3/roles")

@@ -523,3 +523,12 @@ def test_panel_con_usuarios(tmp_path, cfg, entorno, monkeypatch):
             sin.open(urllib.request.Request(base + "/", headers={"Cookie": falsa}))
     finally:
         srv.shutdown()
+
+
+def test_estados_sin_proyectos_no_falla(monkeypatch):
+    from gpi.cliente import OpenProject, ErrorOpenProject
+    op = OpenProject("http://x", "k")
+    def negar(*a, **k):
+        raise ErrorOpenProject("GET /api/v3/statuses → HTTP 403", 403)
+    monkeypatch.setattr(op, "paginar", negar)
+    assert op.estados() == [] and op.hrefs_cerrados() == set() and op.estado_cerrado() is None
