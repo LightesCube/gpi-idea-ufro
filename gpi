@@ -8,6 +8,14 @@ DC=(docker compose -p gpi --project-directory infra/openproject --env-file .env
     -f infra/openproject/docker-compose.yml -f infra/docker-compose.gpi.yml)
 URL="http://localhost:8080"
 PANEL="http://localhost:8090"
+CURL_K=""
+# Modo servidor: si .env define GPI_SITIO, se agrega la entrada HTTPS propia (./gpi servidor)
+SITIO=$(grep -E '^GPI_SITIO=' .env 2>/dev/null | head -1 | cut -d= -f2-)
+if [ -n "$SITIO" ]; then
+  DC+=(-f infra/docker-compose.servidor.yml)
+  URL="https://${SITIO}"; PANEL="https://${SITIO}/panel/"
+  CURL_K="-k"   # el certificado propio (tls internal) no está en el almacén del sistema
+fi
 
 azul()  { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 rojo()  { printf '\033[1;31m%s\033[0m\n' "$*" >&2; }
@@ -60,7 +68,7 @@ esperar_openproject() {
   azul "Esperando a que OpenProject responda en $URL (la primera vez tarda varios minutos)"
   local codigo
   for _ in $(seq 1 180); do
-    codigo=$(curl -s -o /dev/null -w '%{http_code}' "$URL/health_checks/default" 2>/dev/null || true)
+    codigo=$(curl -s $CURL_K -o /dev/null -w '%{http_code}' "$URL/health_checks/default" 2>/dev/null || true)
     [ "$codigo" = "200" ] && { echo " listo."; return 0; }
     printf '.'; sleep 10
   done
@@ -135,7 +143,7 @@ resumen_final() {
   OpenProject        $URL
   Usuarios           ./gpi usuarios (cada uno entra con la misma clave al panel y a OpenProject)
                      Si aún no hay usuarios: panel con la clave $(valor GPI_PANEL_CLAVE); OpenProject con admin / la clave de .env
-  Buzón de correo    http://localhost:8025   (aquí llegan los avisos de prueba)
+  Buzón de correo    http://localhost:8025   (avisos de prueba; en el servidor: ssh -L 8025:localhost:8025 …)
 
   Órdenes útiles     ./gpi estado · ./gpi avisos · ./gpi resumen --forzar
                      ./gpi consulta vencimientos --dias 30 · ./gpi consulta carga · ./gpi consulta saldo
@@ -190,6 +198,19 @@ case "${1:-ayuda}" in
     echo "Listo: «${L}» entra con la misma clave al panel ($PANEL) y a OpenProject ($URL)."
     ;;
   usuarios)    requiere_docker; py python -m gpi usuario listar ;;
+  servidor)
+    S="${2:-}"; [ -n "$S" ] || { rojo 'Uso: ./gpi servidor DOMINIO_O_IP [correo para Let'"'"'s Encrypt]'; exit 1; }
+    T="internal"; [ -n "${3:-}" ] && T="$3"
+    crear_env; completar_env
+    fijar GPI_SITIO "$S"; fijar GPI_TLS "$T"
+    fijar OPENPROJECT_HOST__NAME "$S"; fijar OPENPROJECT_HTTPS "true"; fijar OPENPROJECT_HSTS "false"
+    fijar COLLABORATIVE_SERVER_URL "wss://${S}/hocuspocus"
+    fijar OP_URL_PUBLICA "https://${S}"; fijar GPI_PANEL_URL "https://${S}/panel/"; fijar GPI_PANEL_BASE "/panel"
+    fijar PORT "127.0.0.1:8080"; fijar GPI_PANEL_PUERTO "127.0.0.1:8090"
+    echo "Modo servidor listo para https://${S} (OpenProject) y https://${S}/panel/ (panel)."
+    [ "$T" = "internal" ] && echo "Certificado propio: el navegador mostrará una advertencia la primera vez (Avanzado → Continuar)."
+    echo "Siguiente paso: ./gpi instalar --sin-muestra   (o ./gpi iniciar si ya estaba instalado)"
+    ;;
   usuario-quitar)
     requiere_docker; [ -n "${2:-}" ] || { rojo "Uso: ./gpi usuario-quitar USUARIO"; exit 1; }
     py python -m gpi usuario quitar "$2"
@@ -270,6 +291,8 @@ GPI — Gestor de Proyectos iDEA UFRO
   ./gpi usuario USUARIO ["Nombre Apellido"] [correo]
                               crea o cambia un usuario: la misma clave sirve para el panel y OpenProject (RF-12)
   ./gpi usuarios              lista los usuarios del panel
+  ./gpi servidor IP|DOMINIO [correo]
+                              prepara .env para el servidor: HTTPS en 443 y panel en /panel/
   ./gpi usuario-quitar USUARIO  le quita el acceso al panel
 
   ./gpi respaldo              respalda base de datos y adjuntos en respaldos/ (RF-13)

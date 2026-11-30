@@ -1,0 +1,24 @@
+# Ajustes para el servidor de la universidad (VPS). Se agrega solo cuando .env define GPI_SITIO (./gpi servidor).
+# Publica únicamente los puertos 80 y 443; OpenProject, el panel y la base de datos siguen sin puertos propios (IC-02).
+services:
+  proxy:
+    image: caddy:2
+    build: !reset null
+    entrypoint: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    environment:
+      GPI_SITIO: "${GPI_SITIO}"
+      GPI_TLS: "${GPI_TLS:-internal}"
+    volumes:
+      - ../servidor/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+    ports: !override
+      - "80:80"
+      - "443:443"
+    networks:
+      - frontend
+      - backend
+
+volumes:
+  caddy_datos:
+  caddy_config:
