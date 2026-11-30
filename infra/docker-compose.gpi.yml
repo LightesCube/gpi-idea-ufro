@@ -31,6 +31,12 @@ x-gpi-python: &gpi_python
 services:
   web:
     environment: *gpi_openproject
+    # OpenProject tarda 1-3 minutos en arrancar en el servidor. Con el margen original (30 s + 3 intentos)
+    # el contenedor queda "unhealthy" antes de terminar de arrancar y autoheal lo reinicia en un ciclo sin fin.
+    healthcheck:
+      start_period: 300s
+      interval: 15s
+      retries: 5
   worker:
     environment: *gpi_openproject
   cron:
