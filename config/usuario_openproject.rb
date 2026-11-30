@@ -10,6 +10,15 @@ partes = nombre.split(/\s+/, 2)
 nombres = partes[0].to_s.empty? ? login.capitalize : partes[0]
 apellido = partes[1].to_s.empty? ? 'GPI' : partes[1..].join(' ')
 
+# Regla de claves: GPI exige 10 caracteres o más y al menos 3 de los 4 tipos (minúscula, mayúscula, número,
+# símbolo). OpenProject pedía los 4; se ajusta para admitir claves como las que definió el autor.
+begin
+  Setting.password_min_length = 10 if Setting.password_min_length.to_i < 10
+  Setting.password_min_adhered_rules = 3
+rescue StandardError => e
+  puts "GPI_INFO no se pudo ajustar la regla de claves: #{e.message}"
+end
+
 user = User.where('LOWER(login) = ?', login.downcase).first
 nuevo = user.nil?
 user ||= User.new(login: login)
