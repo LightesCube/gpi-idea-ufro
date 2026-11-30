@@ -191,7 +191,7 @@ case "${1:-ayuda}" in
     salida=$("${DC[@]}" exec -T -e GPI_U_LOGIN="$L" -e GPI_U_CLAVE="$K1" -e GPI_U_NOMBRE="$N" -e GPI_U_CORREO="$C" \
              -e GPI_U_ADMIN="${GPI_U_ADMIN:-1}" web bash -c 'cat > /tmp/gpi_usuario.rb && bundle exec rails runner /tmp/gpi_usuario.rb' \
              < config/usuario_openproject.rb 2>&1)
-    echo "$salida" | grep -E '^GPI_(OK|FALLO)' || { rojo "OpenProject no respondió:"; echo "$salida" | tail -5; exit 1; }
+    echo "$salida" | grep -E '^GPI_(OK|FALLO|INFO)' || { rojo "OpenProject no respondió:"; echo "$salida" | tail -5; exit 1; }
     echo "$salida" | grep -q '^GPI_FALLO' && exit 1
     azul "Creando o actualizando «${L}» en el panel"
     printf '%s\n' "$K1" | py python -m gpi usuario fijar "$L" --nombre "$N" || exit 1

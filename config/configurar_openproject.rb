@@ -26,11 +26,13 @@ admin = User.find_by(login: 'admin') || User.where(admin: true).order(:id).first
 puts "GPI_INFO OpenProject #{OpenProject::VERSION} · administrador: #{admin&.login}"
 
 paso('regla de claves (3 de 4 tipos, 10 caracteres)') do
-  # Regla de claves: GPI exige 10 caracteres o más y al menos 3 de los 4 tipos (minúscula, mayúscula, número,
-  # símbolo). OpenProject pedía los 4; se ajusta para admitir claves como las que definió el autor.
+  # Regla de claves: GPI exige 10 caracteres o más y minúscula, mayúscula y número;
+  # el símbolo es opcional. OpenProject pedía además un símbolo; se ajusta para admitir claves como las que definió el autor.
   begin
     Setting.password_min_length = 10 if Setting.password_min_length.to_i < 10
+    Setting.password_active_rules = %w[lowercase uppercase numeric]
     Setting.password_min_adhered_rules = 3
+    puts "GPI_INFO regla de claves: mínimo #{Setting.password_min_length} caracteres; tipos #{Setting.password_active_rules.join(', ')}"
   rescue StandardError => e
     puts "GPI_INFO no se pudo ajustar la regla de claves: #{e.message}"
   end
