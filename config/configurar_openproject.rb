@@ -191,6 +191,28 @@ paso('atributos de proyecto') do
   end
 end
 
+paso('correos de OpenProject: remitente y explicación') do
+  remitente = ENV['GPI_REMITENTE'].to_s.strip
+  Setting.mail_from = "Gestor de Proyectos iDEA UFRO <#{remitente}>" unless remitente.empty?
+  sitio = ENV['GPI_SITIO_URL'].to_s.strip
+  contacto = ENV['GPI_COORDINACION'].to_s.split(',').map(&:strip).reject { |c| c.empty? || c.end_with?('.local') }.first
+  encabezado = 'Este correo lo envía el Gestor de Proyectos del Instituto iDEA de la Universidad de La Frontera (GPI), ' \
+               'el sistema con que el instituto sigue sus proyectos y los plazos de informes y garantías.'
+  pie = ['¿Por qué recibe este correo? Usted participa en un proyecto del Instituto iDEA UFRO. Si el correo trae un enlace ' \
+         'para activar su cuenta, sirve para que elija su contraseña y vea los proyectos y plazos que le corresponden. ' \
+         'El sistema nunca le pedirá datos bancarios ni personales.']
+  pie << "Dirección del sistema: #{sitio}" unless sitio.empty?
+  if sitio =~ %r{\Ahttps://\d+\.\d+\.\d+\.\d+}
+    pie << 'La primera vez, el navegador puede advertir que la conexión no es privada: el sitio usa un certificado propio. ' \
+           'Elija «Mostrar detalles» o «Avanzado» y luego «Visitar el sitio».'
+  end
+  pie << "Consultas: #{contacto}" if contacto
+  [[:emails_header, encabezado], [:emails_footer, pie.join("\n\n")]].each do |clave, texto|
+    actual = Setting.send(clave)
+    Setting.send("#{clave}=", actual.is_a?(Hash) ? actual.merge('es' => texto, 'en' => texto) : texto)
+  end
+end
+
 paso('archivar proyectos de demostración') do
   Project.where(identifier: %w[demo-project your-scrum-project]).find_each { |pr| pr.update_columns(active: false) }
 end

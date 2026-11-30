@@ -124,6 +124,10 @@ def html_aviso(cfg: Config, h: HitoVivo, dias: int) -> str:
 &nbsp; <a href="{e(cfg.panel_url)}" style="color:{principal};font-size:14px">Ver el panel de la cartera</a></p>
 <p style="margin:22px 0 0;font-size:12px;color:#667085">Cuando el hito esté cumplido, cambie su estado a Cerrado y adjunte el respaldo: los avisos se detienen solos.
 Recibirá un aviso a {", ".join(str(x) for x in sorted(cfg.escalones, reverse=True))} día(s) del vencimiento.</p>
+<p style="margin:14px 0 0;font-size:12px;color:#667085"><b>¿Por qué recibe este correo?</b> Usted figura como responsable de este hito,
+o como coordinación, en el Gestor de Proyectos del Instituto iDEA de la Universidad de La Frontera. El aviso solo informa un plazo:
+no necesita responderlo y nunca se le pedirán datos bancarios ni personales. Si al abrir el enlace el navegador advierte que la conexión
+no es privada, es porque el sitio usa un certificado propio: elija «Mostrar detalles» o «Avanzado» y luego «Visitar el sitio».</p>
 </td></tr></table></td></tr></table></body></html>"""
 
 
@@ -163,7 +167,9 @@ def avisar(op: OpenProject, cfg: Config, hoy: date | None = None, enviar=None, r
                   f"Fecha comprometida: {h.fecha:%d-%m-%Y} — {_cuando(dias)}\nResponsable: {h.responsable}\n\n"
                   f"Abrir el hito: {h.url}\nPanel de la cartera: {cfg.panel_url}\n\n"
                   "Cuando esté cumplido, cambie su estado a Cerrado y adjunte el respaldo.\n"
-                  "Este aviso fue generado por el Gestor de Proyectos iDEA UFRO (GPI).")
+                  "¿Por qué recibe este correo? Usted figura como responsable de este hito, o como coordinación, en el\n"
+                  "Gestor de Proyectos del Instituto iDEA de la Universidad de La Frontera (GPI). El aviso solo informa un plazo:\n"
+                  "no necesita responderlo y nunca se le pedirán datos bancarios ni personales.")
         try:
             try:
                 resultado = enviar(asunto, para, cuerpo, html_aviso(cfg, h, dias))

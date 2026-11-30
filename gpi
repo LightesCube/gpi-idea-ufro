@@ -85,6 +85,7 @@ configurar() {
   local generar=0 salida
   [ -z "$(valor OP_API_KEY)" ] && generar=1
   salida=$("${DC[@]}" exec -T -e GPI_ADMIN_PASSWORD="$(valor GPI_ADMIN_PASSWORD)" -e GPI_GENERAR_TOKEN="$generar" \
+           -e GPI_REMITENTE="$(valor GPI_REMITENTE)" -e GPI_COORDINACION="$(valor GPI_COORDINACION)" -e GPI_SITIO_URL="$URL" \
            web bash -c 'cat > /tmp/gpi_configurar.rb && bundle exec rails runner /tmp/gpi_configurar.rb' \
            < config/configurar_openproject.rb 2>&1)
   echo "$salida" | grep -E '^GPI_(OK|FALLO|INFO)' || { rojo "La configuración no devolvió resultados:"; echo "$salida" | tail -20; }
