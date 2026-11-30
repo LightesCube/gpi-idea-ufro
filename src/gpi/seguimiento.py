@@ -57,7 +57,8 @@ def _atributos(op: OpenProject, cfg: Config, p: dict) -> dict:
 
 
 def proyectos_gpi(op: OpenProject, cfg: Config | None = None) -> dict[str, dict]:
-    """Proyectos cargados por GPI: los que cuelgan de un agrupador «fuente-…».
+    """Proyectos de la cartera: los que cuelgan de un agrupador «fuente-…» (carga por planilla) y los proyectos
+    activos de primer nivel creados directamente en OpenProject, cuya fuente sale del atributo «Fuente de financiamiento».
 
     {href: {nombre, identificador, fuente, activo, estado, cerrado, presupuesto, saldo, responsable, ejecutor, termino}}
     """
@@ -66,10 +67,16 @@ def proyectos_gpi(op: OpenProject, cfg: Config | None = None) -> dict[str, dict]
               if p.get("identifier", "").startswith("fuente-")}
     salida: dict[str, dict] = {}
     for p in todos:
-        if p.get("_links", {}).get("parent", {}).get("href") not in padres:
+        padre = p.get("_links", {}).get("parent", {}).get("href")
+        activo = p.get("active", True) is not False
+        if padre in padres:
+            fuente = padres[padre]
+        elif not padre and activo and not p.get("identifier", "").startswith("fuente-"):
+            fuente = None          # creado a mano en OpenProject; la fuente se lee de sus atributos
+        else:
             continue
         info = {"id": p.get("id"), "nombre": p.get("name", ""), "identificador": p.get("identifier", ""),
-                "fuente": padres[p["_links"]["parent"]["href"]], "activo": p.get("active", True) is not False,
+                "fuente": fuente, "activo": activo,
                 "estado": None, "cerrado": False, "presupuesto": None, "saldo": None,
                 "responsable": None, "ejecutor": None, "termino": None}
         if cfg is not None:
@@ -78,6 +85,9 @@ def proyectos_gpi(op: OpenProject, cfg: Config | None = None) -> dict[str, dict]
                         saldo=a.get("saldo_disponible"), responsable=a.get("responsable"), ejecutor=a.get("ejecutor"),
                         termino=a.get("fecha_termino"))
             info["cerrado"] = cfg.proyecto_cerrado(info["estado"])
+            if info["fuente"] is None:
+                info["fuente"] = cfg.fuente_canonica(a.get("fuente") or "") or "Otra"
+        info["fuente"] = info["fuente"] or "Otra"
         info["cerrado"] = info["cerrado"] or not info["activo"]
         salida[op.href(p)] = info
     return salida

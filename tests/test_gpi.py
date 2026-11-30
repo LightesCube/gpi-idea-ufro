@@ -548,3 +548,20 @@ def test_403_con_proyectos_se_informa(monkeypatch):
     monkeypatch.setattr(op, "get", get)
     with pytest.raises(ErrorOpenProject):
         list(op.paginar("/api/v3/work_packages"))
+
+
+def test_cartera_incluye_proyectos_creados_en_openproject():
+    from gpi.seguimiento import proyectos_gpi
+    from gpi.cliente import OpenProject
+
+    class Op:
+        href = staticmethod(OpenProject.href)
+        def proyectos(self):
+            return [
+                {"id": 1, "identifier": "fuente-anid", "name": "Fuente ANID", "_links": {"self": {"href": "/p/1"}}},
+                {"id": 2, "identifier": "fondef-1", "name": "Fondef", "_links": {"self": {"href": "/p/2"}, "parent": {"href": "/p/1"}}},
+                {"id": 3, "identifier": "onu-mujeres", "name": "Onu Mujeres", "_links": {"self": {"href": "/p/3"}}},
+                {"id": 4, "identifier": "demo-project", "name": "Demo", "active": False, "_links": {"self": {"href": "/p/4"}}},
+            ]
+    cartera = proyectos_gpi(Op())
+    assert {v["nombre"]: v["fuente"] for v in cartera.values()} == {"Fondef": "ANID", "Onu Mujeres": "Otra"}

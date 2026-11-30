@@ -179,6 +179,11 @@ paso('atributos de proyecto') do
       campo.possible_values = opciones if opciones
       campo.save!
     end
+    # Activo en todos los proyectos, también en los que se creen después a mano en OpenProject
+    if campo.respond_to?(:is_for_all=) && !campo.is_for_all
+      campo.is_for_all = true
+      campo.save!(validate: false)
+    end
     next unless defined?(ProjectCustomFieldProjectMapping)
     Project.where("identifier NOT LIKE 'fuente-%'").find_each do |pr|
       ProjectCustomFieldProjectMapping.find_or_create_by!(project_id: pr.id, custom_field_id: campo.id)
