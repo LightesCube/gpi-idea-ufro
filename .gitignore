@@ -1,0 +1,15 @@
+.env
+resultados/*
+!resultados/.gitkeep
+respaldos/*
+!respaldos/.gitkeep
+infra/openproject/backups/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Planillas reales: solo se versionan anonimizadas y con autorización (OR-01, OR-02)
+datos/*.csv
+!datos/plantilla.csv
+!datos/muestra_sintetica.csv
+# Correos de los destinatarios de avisos: datos personales, no se versionan
+datos/destinatarios.json

@@ -1,0 +1,21 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.35];
+  node  [fontname="Helvetica", fontsize=10.5, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#5f6b7a", margin="0.16,0.08"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#5f6b7a", arrowsize=0.7];
+  ini [shape=circle, label="", width=0.2, style=filled, fillcolor="#1f2933"];
+  t [label="Cada día a las 08:00, el programador consulta\nlos hitos abiertos por la API"];
+  d1 [shape=diamond, label="¿Proyecto\nen Cierre?", margin="0.04,0.04"];
+  dias [label="Calcula los días que faltan\npara la fecha del hito"];
+  d2 [shape=diamond, label="¿Faltan 15, 10, 5,\n3 o 1 días\n(escalón vigente)?", margin="0.04,0.04"];
+  d3 [shape=diamond, label="¿Vencido?", margin="0.04,0.04"];
+  d4 [shape=diamond, label="¿Ya se avisó este\nescalón o esta semana?", margin="0.04,0.04"];
+  dest [label="Destinatarios: responsable del hito\n+ coordinación si faltan 3 días o menos, o si venció\n+ correos adicionales del panel"];
+  env [label="Envía el correo (texto y HTML)\ny lo anota en registro_avisos.csv", fillcolor="#fdf2f8", color="#e6007e"];
+  nada [label="Sin aviso", fillcolor="#f2f4f7"];
+  fin [shape=doublecircle, label="", width=0.16, style=filled, fillcolor="#1f2933"];
+  ini -> t -> d1;
+  d1 -> nada [label="sí"]; d1 -> dias [label="no"];
+  dias -> d2; d2 -> d4 [label="sí"]; d2 -> d3 [label="no"];
+  d3 -> d4 [label="sí (cada 7 días)"]; d3 -> nada [label="no"];
+  d4 -> nada [label="sí"]; d4 -> dest [label="no"]; dest -> env -> fin; nada -> fin;
+}

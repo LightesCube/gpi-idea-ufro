@@ -1,0 +1,3 @@
+codigo_proyecto,nombre_proyecto,fuente,responsable,ejecutor,fecha_inicio,fecha_termino,tipo_hito,fecha_hito,responsable_hito,estado,fecha_cumplimiento,estado_proyecto,presupuesto_adjudicado,saldo_disponible
+FONDEF-0001,Plataforma de monitoreo (ejemplo),ANID,INV-07,EJE-02,2026-03-01,2028-02-29,Informe de avance,2026-09-01,INV-07,Cumplido,2026-08-28,En proceso,120000000,45000000
+FONDEF-0001,Plataforma de monitoreo (ejemplo),ANID,INV-07,EJE-02,2026-03-01,2028-02-29,Informe final,2026-12-15,EJE-02,Pendiente,,En proceso,120000000,45000000

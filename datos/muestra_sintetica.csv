@@ -1,0 +1,109 @@
+codigo_proyecto,nombre_proyecto,fuente,responsable,ejecutor,fecha_inicio,fecha_termino,tipo_hito,fecha_hito,responsable_hito,estado,fecha_cumplimiento,estado_proyecto,presupuesto_adjudicado,saldo_disponible
+FONDEF-0001,[SINTÉTICO] Monitoreo de calidad de agua,ANID,INV-09,EJE-01,2026-04-01,2027-09-23,Informe de avance,2026-09-28,INV-09,Cumplido,2026-09-27,En proceso,45000000,24300000
+FONDEF-0001,[SINTÉTICO] Monitoreo de calidad de agua,ANID,INV-09,EJE-01,2026-04-01,2027-09-23,Informe de avance,2026-11-16,INV-09,Pendiente,,En proceso,45000000,24300000
+FONDEF-0001,[SINTÉTICO] Monitoreo de calidad de agua,ANID,INV-09,EJE-01,2026-04-01,2027-09-23,Boleta de garantía,2027-02-25,EJE-01,Pendiente,,En proceso,45000000,24300000
+FONDEF-0001,[SINTÉTICO] Monitoreo de calidad de agua,ANID,INV-09,EJE-01,2026-04-01,2027-09-23,Informe de avance,2027-03-27,INV-09,Pendiente,,En proceso,45000000,24300000
+FONDEF-0001,[SINTÉTICO] Monitoreo de calidad de agua,ANID,INV-09,EJE-01,2026-04-01,2027-09-23,Informe final,2027-09-23,INV-09,Pendiente,,En proceso,45000000,24300000
+FONDEF-0001,[SINTÉTICO] Monitoreo de calidad de agua,ANID,INV-09,EJE-01,2026-04-01,2027-09-23,Boleta de garantía,2028-02-25,EJE-01,Pendiente,,En proceso,45000000,24300000
+CORFO-0002,[SINTÉTICO] Trazabilidad agroalimentaria,CORFO,INV-10,EJE-04,2025-01-08,2026-07-02,Informe de avance,2025-07-07,INV-10,Cumplido,2025-07-03,Cierre,45000000,0
+CORFO-0002,[SINTÉTICO] Trazabilidad agroalimentaria,CORFO,INV-10,EJE-04,2025-01-08,2026-07-02,Boleta de garantía,2025-12-04,EJE-04,Cumplido,2025-12-01,Cierre,45000000,0
+CORFO-0002,[SINTÉTICO] Trazabilidad agroalimentaria,CORFO,INV-10,EJE-04,2025-01-08,2026-07-02,Informe de avance,2026-01-03,INV-10,Cumplido,2026-01-02,Cierre,45000000,0
+CORFO-0002,[SINTÉTICO] Trazabilidad agroalimentaria,CORFO,INV-10,EJE-04,2025-01-08,2026-07-02,Informe final,2026-07-02,INV-10,Cumplido,2026-07-02,Cierre,45000000,0
+CORFO-0002,[SINTÉTICO] Trazabilidad agroalimentaria,CORFO,INV-10,EJE-04,2025-01-08,2026-07-02,Boleta de garantía,2026-12-04,EJE-04,Pendiente,,Cierre,45000000,0
+DIUFRO-0003,[SINTÉTICO] Sensores para invernaderos,Interno,INV-05,EJE-01,2026-05-10,2027-05-10,Informe de avance,2026-11-06,INV-05,Cumplido,2026-11-03,En proceso,80000000,35800000
+DIUFRO-0003,[SINTÉTICO] Sensores para invernaderos,Interno,INV-05,EJE-01,2026-05-10,2027-05-10,Informe de avance,2026-11-24,INV-05,Cumplido,2026-11-19,En proceso,80000000,35800000
+DIUFRO-0003,[SINTÉTICO] Sensores para invernaderos,Interno,INV-05,EJE-01,2026-05-10,2027-05-10,Boleta de garantía,2027-04-05,EJE-01,Pendiente,,En proceso,80000000,35800000
+DIUFRO-0003,[SINTÉTICO] Sensores para invernaderos,Interno,INV-05,EJE-01,2026-05-10,2027-05-10,Informe final,2027-05-10,INV-05,Pendiente,,En proceso,80000000,35800000
+GORE-0004,[SINTÉTICO] Valorización de residuos lácteos,Otra,INV-06,EJE-02,2025-03-16,2027-03-16,Informe de avance,2025-09-12,INV-06,Cumplido,2025-09-09,En proceso,200000000,25100000
+GORE-0004,[SINTÉTICO] Valorización de residuos lácteos,Otra,INV-06,EJE-02,2025-03-16,2027-03-16,Boleta de garantía,2026-02-09,EJE-02,Cumplido,2026-02-07,En proceso,200000000,25100000
+GORE-0004,[SINTÉTICO] Valorización de residuos lácteos,Otra,INV-06,EJE-02,2025-03-16,2027-03-16,Informe de avance,2026-03-11,INV-06,Cumplido,2026-03-09,En proceso,200000000,25100000
+GORE-0004,[SINTÉTICO] Valorización de residuos lácteos,Otra,INV-06,EJE-02,2025-03-16,2027-03-16,Informe de avance,2026-09-07,INV-06,Cumplido,2026-09-05,En proceso,200000000,25100000
+GORE-0004,[SINTÉTICO] Valorización de residuos lácteos,Otra,INV-06,EJE-02,2025-03-16,2027-03-16,Informe de avance,2026-11-29,INV-06,Pendiente,,En proceso,200000000,25100000
+GORE-0004,[SINTÉTICO] Valorización de residuos lácteos,Otra,INV-06,EJE-02,2025-03-16,2027-03-16,Boleta de garantía,2027-02-09,EJE-02,Pendiente,,En proceso,200000000,25100000
+GORE-0004,[SINTÉTICO] Valorización de residuos lácteos,Otra,INV-06,EJE-02,2025-03-16,2027-03-16,Informe final,2027-03-16,INV-06,Pendiente,,En proceso,200000000,25100000
+FONDECYT-0005,[SINTÉTICO] Modelo predictivo de demanda hídrica,ANID,INV-09,EJE-01,2025-07-11,2027-07-11,Informe de avance,2026-01-07,INV-09,Cumplido,2026-01-02,En proceso,60000000,22700000
+FONDECYT-0005,[SINTÉTICO] Modelo predictivo de demanda hídrica,ANID,INV-09,EJE-01,2025-07-11,2027-07-11,Boleta de garantía,2026-06-06,EJE-01,Cumplido,2026-06-04,En proceso,60000000,22700000
+FONDECYT-0005,[SINTÉTICO] Modelo predictivo de demanda hídrica,ANID,INV-09,EJE-01,2025-07-11,2027-07-11,Informe de avance,2026-07-06,INV-09,Cumplido,2026-07-06,En proceso,60000000,22700000
+FONDECYT-0005,[SINTÉTICO] Modelo predictivo de demanda hídrica,ANID,INV-09,EJE-01,2025-07-11,2027-07-11,Informe de avance,2026-12-01,INV-09,Pendiente,,En proceso,60000000,22700000
+FONDECYT-0005,[SINTÉTICO] Modelo predictivo de demanda hídrica,ANID,INV-09,EJE-01,2025-07-11,2027-07-11,Informe de avance,2027-01-02,INV-09,Pendiente,,En proceso,60000000,22700000
+FONDECYT-0005,[SINTÉTICO] Modelo predictivo de demanda hídrica,ANID,INV-09,EJE-01,2025-07-11,2027-07-11,Boleta de garantía,2027-06-06,EJE-01,Pendiente,,En proceso,60000000,22700000
+FONDECYT-0005,[SINTÉTICO] Modelo predictivo de demanda hídrica,ANID,INV-09,EJE-01,2025-07-11,2027-07-11,Informe final,2027-07-11,INV-09,Pendiente,,En proceso,60000000,22700000
+FONDEF-0006,[SINTÉTICO] Plataforma de telemedicina rural,ANID,INV-05,EJE-03,2025-01-07,2027-01-07,Informe de avance,2025-07-06,INV-05,Cumplido,2025-07-03,En proceso,80000000,8300000
+FONDEF-0006,[SINTÉTICO] Plataforma de telemedicina rural,ANID,INV-05,EJE-03,2025-01-07,2027-01-07,Boleta de garantía,2025-12-03,EJE-03,Cumplido,2025-12-02,En proceso,80000000,8300000
+FONDEF-0006,[SINTÉTICO] Plataforma de telemedicina rural,ANID,INV-05,EJE-03,2025-01-07,2027-01-07,Informe de avance,2026-01-02,INV-05,Cumplido,2025-12-28,En proceso,80000000,8300000
+FONDEF-0006,[SINTÉTICO] Plataforma de telemedicina rural,ANID,INV-05,EJE-03,2025-01-07,2027-01-07,Informe de avance,2026-07-01,INV-05,Cumplido,2026-06-26,En proceso,80000000,8300000
+FONDEF-0006,[SINTÉTICO] Plataforma de telemedicina rural,ANID,INV-05,EJE-03,2025-01-07,2027-01-07,Boleta de garantía,2026-12-03,EJE-03,Pendiente,,En proceso,80000000,8300000
+FONDEF-0006,[SINTÉTICO] Plataforma de telemedicina rural,ANID,INV-05,EJE-03,2025-01-07,2027-01-07,Informe final,2027-01-07,INV-05,Pendiente,,En proceso,80000000,8300000
+CORFO-0007,[SINTÉTICO] Biofertilizante de residuos forestales,CORFO,INV-12,EJE-03,2025-09-18,2026-09-18,Informe de avance,2026-03-17,INV-12,Cumplido,2026-03-15,Cierre,80000000,0
+CORFO-0007,[SINTÉTICO] Biofertilizante de residuos forestales,CORFO,INV-12,EJE-03,2025-09-18,2026-09-18,Boleta de garantía,2026-08-14,EJE-03,Cumplido,2026-08-11,Cierre,80000000,0
+CORFO-0007,[SINTÉTICO] Biofertilizante de residuos forestales,CORFO,INV-12,EJE-03,2025-09-18,2026-09-18,Informe final,2026-09-18,INV-12,Cumplido,2026-09-15,Cierre,80000000,0
+DIUFRO-0008,[SINTÉTICO] Eficiencia energética en secado de madera,Interno,INV-10,EJE-04,2026-04-30,2027-10-22,Informe de avance,2026-10-27,INV-10,Cumplido,2026-10-27,En proceso,150000000,101800000
+DIUFRO-0008,[SINTÉTICO] Eficiencia energética en secado de madera,Interno,INV-10,EJE-04,2026-04-30,2027-10-22,Informe de avance,2026-12-03,INV-10,Pendiente,,En proceso,150000000,101800000
+DIUFRO-0008,[SINTÉTICO] Eficiencia energética en secado de madera,Interno,INV-10,EJE-04,2026-04-30,2027-10-22,Boleta de garantía,2027-03-26,EJE-04,Pendiente,,En proceso,150000000,101800000
+DIUFRO-0008,[SINTÉTICO] Eficiencia energética en secado de madera,Interno,INV-10,EJE-04,2026-04-30,2027-10-22,Informe de avance,2027-04-25,INV-10,Pendiente,,En proceso,150000000,101800000
+DIUFRO-0008,[SINTÉTICO] Eficiencia energética en secado de madera,Interno,INV-10,EJE-04,2026-04-30,2027-10-22,Informe final,2027-10-22,INV-10,Pendiente,,En proceso,150000000,101800000
+DIUFRO-0008,[SINTÉTICO] Eficiencia energética en secado de madera,Interno,INV-10,EJE-04,2026-04-30,2027-10-22,Boleta de garantía,2028-03-25,EJE-04,Pendiente,,En proceso,150000000,101800000
+GORE-0009,[SINTÉTICO] Detección temprana de plagas,Otra,INV-10,EJE-04,2025-05-22,2027-05-22,Informe de avance,2025-11-18,INV-10,Cumplido,2025-11-15,En proceso,200000000,65400000
+GORE-0009,[SINTÉTICO] Detección temprana de plagas,Otra,INV-10,EJE-04,2025-05-22,2027-05-22,Boleta de garantía,2026-04-17,EJE-04,Cumplido,2026-04-13,En proceso,200000000,65400000
+GORE-0009,[SINTÉTICO] Detección temprana de plagas,Otra,INV-10,EJE-04,2025-05-22,2027-05-22,Informe de avance,2026-05-17,INV-10,Cumplido,2026-05-15,En proceso,200000000,65400000
+GORE-0009,[SINTÉTICO] Detección temprana de plagas,Otra,INV-10,EJE-04,2025-05-22,2027-05-22,Informe de avance,2026-11-13,INV-10,Pendiente,,En proceso,200000000,65400000
+GORE-0009,[SINTÉTICO] Detección temprana de plagas,Otra,INV-10,EJE-04,2025-05-22,2027-05-22,Informe de avance,2026-12-08,INV-10,Pendiente,,En proceso,200000000,65400000
+GORE-0009,[SINTÉTICO] Detección temprana de plagas,Otra,INV-10,EJE-04,2025-05-22,2027-05-22,Boleta de garantía,2027-04-17,EJE-04,Pendiente,,En proceso,200000000,65400000
+GORE-0009,[SINTÉTICO] Detección temprana de plagas,Otra,INV-10,EJE-04,2025-05-22,2027-05-22,Informe final,2027-05-22,INV-10,Pendiente,,En proceso,200000000,65400000
+FONDECYT-0010,[SINTÉTICO] Gemelo digital de riego,ANID,INV-09,EJE-01,2024-12-31,2026-06-24,Informe de avance,2025-06-29,INV-09,Cumplido,2025-06-25,Cierre,45000000,0
+FONDECYT-0010,[SINTÉTICO] Gemelo digital de riego,ANID,INV-09,EJE-01,2024-12-31,2026-06-24,Boleta de garantía,2025-11-26,EJE-01,Cumplido,2025-11-25,Cierre,45000000,0
+FONDECYT-0010,[SINTÉTICO] Gemelo digital de riego,ANID,INV-09,EJE-01,2024-12-31,2026-06-24,Informe de avance,2025-12-26,INV-09,Cumplido,2025-12-25,Cierre,45000000,0
+FONDECYT-0010,[SINTÉTICO] Gemelo digital de riego,ANID,INV-09,EJE-01,2024-12-31,2026-06-24,Informe final,2026-06-24,INV-09,Cumplido,2026-06-24,Cierre,45000000,0
+FONDECYT-0010,[SINTÉTICO] Gemelo digital de riego,ANID,INV-09,EJE-01,2024-12-31,2026-06-24,Boleta de garantía,2026-11-26,EJE-01,Cumplido,2026-11-22,Cierre,45000000,0
+FONDEF-0011,[SINTÉTICO] Envases compostables,ANID,INV-10,EJE-04,2026-04-17,2028-04-16,Informe de avance,2026-10-14,INV-10,Cumplido,2026-10-11,En proceso,260000000,179300000
+FONDEF-0011,[SINTÉTICO] Envases compostables,ANID,INV-10,EJE-04,2026-04-17,2028-04-16,Informe de avance,2026-12-13,INV-10,Pendiente,,En proceso,260000000,179300000
+FONDEF-0011,[SINTÉTICO] Envases compostables,ANID,INV-10,EJE-04,2026-04-17,2028-04-16,Boleta de garantía,2027-03-13,EJE-04,Pendiente,,En proceso,260000000,179300000
+FONDEF-0011,[SINTÉTICO] Envases compostables,ANID,INV-10,EJE-04,2026-04-17,2028-04-16,Informe de avance,2027-04-12,INV-10,Pendiente,,En proceso,260000000,179300000
+FONDEF-0011,[SINTÉTICO] Envases compostables,ANID,INV-10,EJE-04,2026-04-17,2028-04-16,Informe de avance,2027-10-09,INV-10,Pendiente,,En proceso,260000000,179300000
+FONDEF-0011,[SINTÉTICO] Envases compostables,ANID,INV-10,EJE-04,2026-04-17,2028-04-16,Boleta de garantía,2028-03-12,EJE-04,Pendiente,,En proceso,260000000,179300000
+FONDEF-0011,[SINTÉTICO] Envases compostables,ANID,INV-10,EJE-04,2026-04-17,2028-04-16,Informe final,2028-04-16,INV-10,Pendiente,,En proceso,260000000,179300000
+CORFO-0012,[SINTÉTICO] Robótica para cosecha de berries,CORFO,INV-04,EJE-01,2026-03-08,2027-08-30,Informe de avance,2026-09-04,INV-04,Cumplido,2026-08-30,En proceso,200000000,100400000
+CORFO-0012,[SINTÉTICO] Robótica para cosecha de berries,CORFO,INV-04,EJE-01,2026-03-08,2027-08-30,Boleta de garantía,2027-02-01,EJE-01,Pendiente,,En proceso,200000000,100400000
+CORFO-0012,[SINTÉTICO] Robótica para cosecha de berries,CORFO,INV-04,EJE-01,2026-03-08,2027-08-30,Informe de avance,2027-03-03,INV-04,Pendiente,,En proceso,200000000,100400000
+CORFO-0012,[SINTÉTICO] Robótica para cosecha de berries,CORFO,INV-04,EJE-01,2026-03-08,2027-08-30,Informe final,2027-08-30,INV-04,Pendiente,,En proceso,200000000,100400000
+CORFO-0012,[SINTÉTICO] Robótica para cosecha de berries,CORFO,INV-04,EJE-01,2026-03-08,2027-08-30,Boleta de garantía,2028-02-01,EJE-01,Pendiente,,En proceso,200000000,100400000
+DIUFRO-0013,[SINTÉTICO] Analítica de datos para turismo,Interno,INV-08,EJE-03,2025-04-20,2027-04-20,Informe de avance,2025-10-17,INV-08,Cumplido,2025-10-13,En proceso,120000000,30600000
+DIUFRO-0013,[SINTÉTICO] Analítica de datos para turismo,Interno,INV-08,EJE-03,2025-04-20,2027-04-20,Boleta de garantía,2026-03-16,EJE-03,Cumplido,2026-03-13,En proceso,120000000,30600000
+DIUFRO-0013,[SINTÉTICO] Analítica de datos para turismo,Interno,INV-08,EJE-03,2025-04-20,2027-04-20,Informe de avance,2026-04-15,INV-08,Cumplido,2026-04-10,En proceso,120000000,30600000
+DIUFRO-0013,[SINTÉTICO] Analítica de datos para turismo,Interno,INV-08,EJE-03,2025-04-20,2027-04-20,Informe de avance,2026-10-12,INV-08,Cumplido,2026-10-10,En proceso,120000000,30600000
+DIUFRO-0013,[SINTÉTICO] Analítica de datos para turismo,Interno,INV-08,EJE-03,2025-04-20,2027-04-20,Boleta de garantía,2027-03-16,EJE-03,Pendiente,,En proceso,120000000,30600000
+DIUFRO-0013,[SINTÉTICO] Analítica de datos para turismo,Interno,INV-08,EJE-03,2025-04-20,2027-04-20,Informe final,2027-04-20,INV-08,Pendiente,,En proceso,120000000,30600000
+GORE-0014,[SINTÉTICO] Materiales de construcción con ceniza volcánica,Otra,INV-09,EJE-04,2025-01-16,2027-01-16,Informe de avance,2025-07-15,INV-09,Cumplido,2025-07-12,En proceso,60000000,4900000
+GORE-0014,[SINTÉTICO] Materiales de construcción con ceniza volcánica,Otra,INV-09,EJE-04,2025-01-16,2027-01-16,Boleta de garantía,2025-12-12,EJE-04,Cumplido,2025-12-09,En proceso,60000000,4900000
+GORE-0014,[SINTÉTICO] Materiales de construcción con ceniza volcánica,Otra,INV-09,EJE-04,2025-01-16,2027-01-16,Informe de avance,2026-01-11,INV-09,Cumplido,2026-01-10,En proceso,60000000,4900000
+GORE-0014,[SINTÉTICO] Materiales de construcción con ceniza volcánica,Otra,INV-09,EJE-04,2025-01-16,2027-01-16,Informe de avance,2026-07-10,INV-09,Cumplido,2026-07-08,En proceso,60000000,4900000
+GORE-0014,[SINTÉTICO] Materiales de construcción con ceniza volcánica,Otra,INV-09,EJE-04,2025-01-16,2027-01-16,Boleta de garantía,2026-12-12,EJE-04,Pendiente,,En proceso,60000000,4900000
+GORE-0014,[SINTÉTICO] Materiales de construcción con ceniza volcánica,Otra,INV-09,EJE-04,2025-01-16,2027-01-16,Informe final,2027-01-16,INV-09,Pendiente,,En proceso,60000000,4900000
+FONDECYT-0015,[SINTÉTICO] Red de estaciones meteorológicas,ANID,INV-01,EJE-02,2025-10-29,2026-10-29,Informe de avance,2026-04-27,INV-01,Cumplido,2026-04-22,En proceso,80000000,0
+FONDECYT-0015,[SINTÉTICO] Red de estaciones meteorológicas,ANID,INV-01,EJE-02,2025-10-29,2026-10-29,Boleta de garantía,2026-09-24,EJE-02,Cumplido,2026-09-20,En proceso,80000000,0
+FONDECYT-0015,[SINTÉTICO] Red de estaciones meteorológicas,ANID,INV-01,EJE-02,2025-10-29,2026-10-29,Informe final,2026-10-29,INV-01,Cumplido,2026-10-26,En proceso,80000000,0
+FONDEF-0016,[SINTÉTICO] Alimentos funcionales de avellana,ANID,INV-06,EJE-02,2025-02-11,2026-08-05,Informe de avance,2025-08-10,INV-06,Cumplido,2025-08-08,Cierre,60000000,0
+FONDEF-0016,[SINTÉTICO] Alimentos funcionales de avellana,ANID,INV-06,EJE-02,2025-02-11,2026-08-05,Boleta de garantía,2026-01-07,EJE-02,Cumplido,2026-01-02,Cierre,60000000,0
+FONDEF-0016,[SINTÉTICO] Alimentos funcionales de avellana,ANID,INV-06,EJE-02,2025-02-11,2026-08-05,Informe de avance,2026-02-06,INV-06,Cumplido,2026-02-03,Cierre,60000000,0
+FONDEF-0016,[SINTÉTICO] Alimentos funcionales de avellana,ANID,INV-06,EJE-02,2025-02-11,2026-08-05,Informe final,2026-08-05,INV-06,Cumplido,2026-08-02,Cierre,60000000,0
+FONDEF-0016,[SINTÉTICO] Alimentos funcionales de avellana,ANID,INV-06,EJE-02,2025-02-11,2026-08-05,Boleta de garantía,2027-01-07,EJE-02,Pendiente,,Cierre,60000000,0
+CORFO-0017,[SINTÉTICO] Tratamiento de riles con microalgas,CORFO,INV-07,EJE-01,2025-02-23,2026-08-17,Informe de avance,2025-08-22,INV-07,Cumplido,2025-08-20,Cierre,120000000,0
+CORFO-0017,[SINTÉTICO] Tratamiento de riles con microalgas,CORFO,INV-07,EJE-01,2025-02-23,2026-08-17,Boleta de garantía,2026-01-19,EJE-01,Cumplido,2026-01-17,Cierre,120000000,0
+CORFO-0017,[SINTÉTICO] Tratamiento de riles con microalgas,CORFO,INV-07,EJE-01,2025-02-23,2026-08-17,Informe de avance,2026-02-18,INV-07,Cumplido,2026-02-15,Cierre,120000000,0
+CORFO-0017,[SINTÉTICO] Tratamiento de riles con microalgas,CORFO,INV-07,EJE-01,2025-02-23,2026-08-17,Informe final,2026-08-17,INV-07,Cumplido,2026-08-17,Cierre,120000000,0
+CORFO-0017,[SINTÉTICO] Tratamiento de riles con microalgas,CORFO,INV-07,EJE-01,2025-02-23,2026-08-17,Boleta de garantía,2027-01-19,EJE-01,Pendiente,,Cierre,120000000,0
+DIUFRO-0018,[SINTÉTICO] Capacitación digital para pymes,Interno,INV-12,EJE-03,2025-05-09,2027-05-09,Informe de avance,2025-11-05,INV-12,Cumplido,2025-11-02,En proceso,260000000,74500000
+DIUFRO-0018,[SINTÉTICO] Capacitación digital para pymes,Interno,INV-12,EJE-03,2025-05-09,2027-05-09,Boleta de garantía,2026-04-04,EJE-03,Cumplido,2026-04-03,En proceso,260000000,74500000
+DIUFRO-0018,[SINTÉTICO] Capacitación digital para pymes,Interno,INV-12,EJE-03,2025-05-09,2027-05-09,Informe de avance,2026-05-04,INV-12,Cumplido,2026-05-01,En proceso,260000000,74500000
+DIUFRO-0018,[SINTÉTICO] Capacitación digital para pymes,Interno,INV-12,EJE-03,2025-05-09,2027-05-09,Informe de avance,2026-10-31,INV-12,Cumplido,2026-10-26,En proceso,260000000,74500000
+DIUFRO-0018,[SINTÉTICO] Capacitación digital para pymes,Interno,INV-12,EJE-03,2025-05-09,2027-05-09,Boleta de garantía,2027-04-04,EJE-03,Pendiente,,En proceso,260000000,74500000
+DIUFRO-0018,[SINTÉTICO] Capacitación digital para pymes,Interno,INV-12,EJE-03,2025-05-09,2027-05-09,Informe final,2027-05-09,INV-12,Pendiente,,En proceso,260000000,74500000
+GORE-0019,[SINTÉTICO] Catastro de humedales urbanos,Otra,INV-11,EJE-03,2025-03-28,2026-03-28,Informe de avance,2025-09-24,INV-11,Cumplido,2025-09-21,Cierre,200000000,0
+GORE-0019,[SINTÉTICO] Catastro de humedales urbanos,Otra,INV-11,EJE-03,2025-03-28,2026-03-28,Boleta de garantía,2026-02-21,EJE-03,Cumplido,2026-02-19,Cierre,200000000,0
+GORE-0019,[SINTÉTICO] Catastro de humedales urbanos,Otra,INV-11,EJE-03,2025-03-28,2026-03-28,Informe final,2026-03-28,INV-11,Cumplido,2026-03-28,Cierre,200000000,0
+FONDECYT-0020,[SINTÉTICO] Hidrógeno verde a pequeña escala,ANID,INV-07,EJE-02,2026-01-13,2028-01-13,Informe de avance,2026-07-12,INV-07,Cumplido,2026-07-09,En proceso,150000000,83800000
+FONDECYT-0020,[SINTÉTICO] Hidrógeno verde a pequeña escala,ANID,INV-07,EJE-02,2026-01-13,2028-01-13,Boleta de garantía,2026-12-09,EJE-02,Pendiente,,En proceso,150000000,83800000
+FONDECYT-0020,[SINTÉTICO] Hidrógeno verde a pequeña escala,ANID,INV-07,EJE-02,2026-01-13,2028-01-13,Informe de avance,2027-01-08,INV-07,Pendiente,,En proceso,150000000,83800000
+FONDECYT-0020,[SINTÉTICO] Hidrógeno verde a pequeña escala,ANID,INV-07,EJE-02,2026-01-13,2028-01-13,Informe de avance,2027-07-07,INV-07,Pendiente,,En proceso,150000000,83800000
+FONDECYT-0020,[SINTÉTICO] Hidrógeno verde a pequeña escala,ANID,INV-07,EJE-02,2026-01-13,2028-01-13,Boleta de garantía,2027-12-09,EJE-02,Pendiente,,En proceso,150000000,83800000
+FONDECYT-0020,[SINTÉTICO] Hidrógeno verde a pequeña escala,ANID,INV-07,EJE-02,2026-01-13,2028-01-13,Informe final,2028-01-13,INV-07,Pendiente,,En proceso,150000000,83800000

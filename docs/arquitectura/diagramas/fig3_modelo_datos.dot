@@ -1,0 +1,30 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.3, ranksep=1.1];
+  node  [fontname="Helvetica", fontsize=10.5, shape=plain];
+  edge  [color="#5f6b7a", arrowsize=0.7, fontname="Helvetica", fontsize=9];
+  gpi [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="6" color="#e6007e">
+   <tr><td bgcolor="#e6007e"><font color="white"><b>Concepto en GPI</b></font></td></tr>
+   <tr><td port="f" align="left">Fuente de financiamiento</td></tr>
+   <tr><td port="p" align="left">Proyecto (código, nombre)</td></tr>
+   <tr><td port="a" align="left">Estado, responsable, ejecutor,<br align="left"/>fechas, presupuesto y saldo</td></tr>
+   <tr><td port="h" align="left">Hito (informe de avance, informe<br align="left"/>final, boleta de garantía)</td></tr>
+   <tr><td port="r" align="left">Responsable del hito</td></tr>
+   <tr><td port="c" align="left">Cumplimiento del hito</td></tr>
+   <tr><td port="d" align="left">Documento de respaldo</td></tr>
+   <tr><td port="u" align="left">Persona (identificador anonimizado)</td></tr>
+  </table>>];
+  op [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="6" color="#175cd3">
+   <tr><td bgcolor="#175cd3"><font color="white"><b>Entidad en OpenProject</b></font></td></tr>
+   <tr><td port="f" align="left">Proyecto agrupador «fuente-…»</td></tr>
+   <tr><td port="p" align="left">Proyecto hijo (identificador = código)</td></tr>
+   <tr><td port="a" align="left">Atributos personalizados del proyecto<br align="left"/>(sección GPI) y respaldo en la descripción</td></tr>
+   <tr><td port="h" align="left">Paquete de trabajo con tipo de hito<br align="left"/>y fecha (asunto «tipo · código · fecha»)</td></tr>
+   <tr><td port="r" align="left">Persona asignada</td></tr>
+   <tr><td port="c" align="left">Estado cerrado + «Cumplido el AAAA-MM-DD»</td></tr>
+   <tr><td port="d" align="left">Adjunto del paquete de trabajo</td></tr>
+   <tr><td port="u" align="left">Usuario y membresía en el proyecto</td></tr>
+  </table>>];
+  gpi:f -> op:f; gpi:p -> op:p; gpi:a -> op:a; gpi:h -> op:h; gpi:r -> op:r; gpi:c -> op:c; gpi:d -> op:d; gpi:u -> op:u;
+}

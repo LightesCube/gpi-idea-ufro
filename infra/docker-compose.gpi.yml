@@ -1,0 +1,70 @@
+# Ajustes propios de GPI sobre el despliegue oficial de OpenProject (infra/openproject, rama stable/17).
+# El docker-compose.yml oficial no se edita: así puede actualizarse sin perder esta configuración (RNF-06).
+# Las rutas relativas se resuelven desde infra/openproject (directorio del proyecto Compose).
+
+x-gpi-openproject: &gpi_openproject
+  OPENPROJECT_DEFAULT__LANGUAGE: "es"
+  OPENPROJECT_SEED_LOCALE: "es"
+  OPENPROJECT_EMAIL__DELIVERY__METHOD: "smtp"
+  OPENPROJECT_SMTP__ADDRESS: "${SMTP_HOST:-mailpit}"
+  OPENPROJECT_SMTP__PORT: "${SMTP_PORT:-1025}"
+  OPENPROJECT_SMTP__AUTHENTICATION: "${SMTP_AUTENTICACION:-none}"
+  OPENPROJECT_SMTP__USER__NAME: "${SMTP_USER:-}"
+  OPENPROJECT_SMTP__PASSWORD: "${SMTP_PASS:-}"
+  OPENPROJECT_SMTP__ENABLE__STARTTLS__AUTO: "${SMTP_TLS:-false}"
+  OPENPROJECT_MAIL__FROM: "${GPI_REMITENTE:-gpi@gpi.local}"
+
+x-gpi-python: &gpi_python
+  build:
+    context: ../..
+  image: gpi/componentes
+  env_file: ../../.env
+  environment:
+    OP_URL: "http://web:8080"          # dentro de la red de contenedores (IC-02)
+    SMTP_HOST: "${SMTP_HOST:-mailpit}"
+    GPI_RAIZ: /app
+  volumes:
+    - ../..:/app
+  networks:
+    - backend
+
+services:
+  web:
+    environment: *gpi_openproject
+  worker:
+    environment: *gpi_openproject
+  cron:
+    environment: *gpi_openproject
+  seeder:
+    environment: *gpi_openproject
+
+  # Buzón de pruebas: captura todo el correo saliente y lo muestra en http://localhost:8025.
+  # En el servidor del instituto se reemplaza por el SMTP de la universidad (variables SMTP_* en .env).
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - backend
+
+  # Herramienta de línea de comandos: ./gpi validar | cargar | avisos | resumen | consulta | pruebas
+  gpi:
+    <<: *gpi_python
+    profiles: ["herramientas"]
+
+  # Servicio C-03: avisos diarios y resumen semanal
+  programador:
+    <<: *gpi_python
+    profiles: ["servicio"]
+    restart: unless-stopped
+    command: ["python", "-m", "gpi", "programador"]
+
+  # Panel de la cartera con la identidad del instituto: http://localhost:8090 (solo lectura)
+  panel:
+    <<: *gpi_python
+    profiles: ["servicio"]
+    restart: unless-stopped
+    command: ["python", "-m", "gpi", "panel", "--puerto", "8090"]
+    ports:
+      - "${GPI_PANEL_PUERTO:-127.0.0.1:8090}:8090"

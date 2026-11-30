@@ -1,0 +1,38 @@
+{
+  "_comentario": "Configuración versionada de GPI (componente C-04). Los escalones de aviso y los estados son ajustables sin tocar el código.",
+  "fuentes": ["ANID", "CORFO", "Interno", "Otra"],
+  "tipos_hito": {
+    "Informe de avance":  {"sinonimos": ["informe", "informe de avance", "informe tecnico", "informe tecnico de avance", "avance"]},
+    "Informe final":      {"sinonimos": ["informe final", "informe tecnico final", "final"]},
+    "Boleta de garantía": {"sinonimos": ["boleta", "boleta de garantia", "garantia", "vencimiento de boleta", "vencimiento de boleta de garantia"]}
+  },
+  "avisos": {
+    "escalones_dias": [15, 10, 5, 3, 1],
+    "repetir_vencidos_dias": 7,
+    "escalar_a_coordinacion_desde_dias": 3
+  },
+  "informe_rendicion": {"dias_antes_del_termino": 30},
+  "estados_proyecto": ["Adjudicado", "Firma de convenio y resolución", "En proceso", "Cierre"],
+  "estado_proyecto_por_defecto": "En proceso",
+  "estados_proyecto_cerrados": ["Cierre"],
+  "resumen_semanal": {"dia_semana": 0, "horizonte_dias": 30},
+  "hora_avisos": "08:00",
+  "usuarios": {"crear_si_no_existen": true, "dominio_correo": "gpi.local"},
+  "atributos_proyecto": {
+    "fuente": "Fuente de financiamiento",
+    "estado_proyecto": "Estado del proyecto",
+    "responsable": "Investigador responsable",
+    "ejecutor": "Ejecutor",
+    "fecha_inicio": "Fecha de inicio",
+    "fecha_termino": "Fecha de término",
+    "presupuesto_adjudicado": "Presupuesto adjudicado",
+    "saldo_disponible": "Saldo disponible"
+  },
+  "panel": {
+    "titulo": "Gestor de Proyectos",
+    "institucion": "iDEA UFRO",
+    "color_principal": "#1f2933",
+    "color_acento": "#e6007e",
+    "moneda": "$"
+  }
+}

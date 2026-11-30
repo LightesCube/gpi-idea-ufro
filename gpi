@@ -1,0 +1,251 @@
+#!/usr/bin/env bash
+# GPI — Gestor de Proyectos iDEA UFRO. Lanzador para macOS y Linux.
+# Uso: ./gpi <orden>      (./gpi ayuda muestra todas)
+set -uo pipefail
+cd "$(dirname "$0")" || exit 1
+
+DC=(docker compose -p gpi --project-directory infra/openproject --env-file .env
+    -f infra/openproject/docker-compose.yml -f infra/docker-compose.gpi.yml)
+URL="http://localhost:8080"
+PANEL="http://localhost:8090"
+
+azul()  { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+rojo()  { printf '\033[1;31m%s\033[0m\n' "$*" >&2; }
+valor() { grep -E "^$1=" .env 2>/dev/null | head -1 | cut -d= -f2-; }
+fijar() { # fijar CLAVE valor en .env
+  if grep -qE "^$1=" .env; then
+    awk -v k="$1" -v v="$2" 'BEGIN{FS=OFS="="} $1==k{print k"="v; next} {print}' .env > .env.tmp && mv .env.tmp .env
+  else echo "$1=$2" >> .env; fi
+}
+
+requiere_docker() {
+  if ! command -v docker >/dev/null 2>&1; then
+    rojo "No se encontró Docker. Instala Docker Desktop (https://www.docker.com/products/docker-desktop/), ábrelo y repite."
+    exit 1
+  fi
+  if ! docker info >/dev/null 2>&1; then
+    echo "Docker no está corriendo; intentando abrir Docker Desktop…"
+    [ "$(uname)" = "Darwin" ] && open -a Docker 2>/dev/null
+    for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 3; done
+    docker info >/dev/null 2>&1 || { rojo "Docker no respondió. Abre Docker Desktop, espera a que diga «Engine running» y repite."; exit 1; }
+  fi
+}
+
+crear_env() {
+  [ -f .env ] && return 0
+  azul "Generando .env con secretos aleatorios"
+  local pg; pg=$(openssl rand -hex 16)
+  sed -e "s|^SECRET_KEY_BASE=.*|SECRET_KEY_BASE=$(openssl rand -hex 64)|" \
+      -e "s|^COLLABORATIVE_SERVER_SECRET=.*|COLLABORATIVE_SERVER_SECRET=$(openssl rand -hex 32)|" \
+      -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$pg|" \
+      -e "s|postgres:cambiar@db|postgres:$pg@db|" \
+      -e "s|^GPI_ADMIN_PASSWORD=.*|GPI_ADMIN_PASSWORD=Gpi-$(openssl rand -hex 6)-Ufro1|" \
+      .env.example | grep -v '^# Copia de referencia' > .env
+  chmod 600 .env
+}
+
+completar_env() { # agrega a .env las variables nuevas de GPI sin tocar las existentes
+  [ -f .env ] || return 0
+  for k in GPI_DESTINO_AVISOS GPI_PANEL_URL GPI_PANEL_PUERTO GPI_PANEL_BASE; do
+    grep -qE "^$k=" .env || echo "$k=$(grep -E "^$k=" .env.example | cut -d= -f2-)" >> .env
+  done
+  # El panel nace con clave: así queda protegido si se publica en un servidor
+  if ! grep -qE "^GPI_PANEL_CLAVE=.+" .env; then
+    sed -i.bak '/^GPI_PANEL_CLAVE=/d' .env && rm -f .env.bak
+    echo "GPI_PANEL_CLAVE=Panel-$(openssl rand -hex 4)" >> .env
+  fi
+}
+
+esperar_openproject() {
+  azul "Esperando a que OpenProject responda en $URL (la primera vez tarda varios minutos)"
+  local codigo
+  for _ in $(seq 1 180); do
+    codigo=$(curl -s -o /dev/null -w '%{http_code}' "$URL/health_checks/default" 2>/dev/null || true)
+    [ "$codigo" = "200" ] && { echo " listo."; return 0; }
+    printf '.'; sleep 10
+  done
+  echo; rojo "OpenProject no respondió en 30 minutos. Revisa: ./gpi logs web"; return 1
+}
+
+py() { "${DC[@]}" --profile herramientas run --rm -T gpi "$@"; }
+
+configurar() {
+  azul "Configurando OpenProject (tipos de hito, atributos, clave y token)"
+  local generar=0 salida
+  [ -z "$(valor OP_API_KEY)" ] && generar=1
+  salida=$("${DC[@]}" exec -T -e GPI_ADMIN_PASSWORD="$(valor GPI_ADMIN_PASSWORD)" -e GPI_GENERAR_TOKEN="$generar" \
+           web bash -c 'cat > /tmp/gpi_configurar.rb && bundle exec rails runner /tmp/gpi_configurar.rb' \
+           < config/configurar_openproject.rb 2>&1)
+  echo "$salida" | grep -E '^GPI_(OK|FALLO|INFO)' || { rojo "La configuración no devolvió resultados:"; echo "$salida" | tail -20; }
+  local token; token=$(echo "$salida" | grep -E '^GPI_TOKEN=' | tail -1 | cut -d= -f2-)
+  if [ -n "$token" ]; then fijar OP_API_KEY "$token"; echo "Token de la API guardado en .env"; fi
+  if [ -z "$(valor OP_API_KEY)" ]; then
+    rojo "No se pudo generar el token automáticamente."
+    echo "Créalo a mano: $URL → avatar → Mi cuenta → Tokens de acceso → API → Generar, y pégalo en .env como OP_API_KEY=…"
+    return 1
+  fi
+}
+
+cargar() { # carga la planilla; si quedaron hitos con el tipo genérico, habilita los tipos y los corrige
+  py python -m gpi cargar "$1"; local r=$?
+  if [ "$r" = "3" ]; then
+    azul "Habilitando los tipos de hito en los proyectos nuevos y asignándolos"
+    configurar | grep -E 'GPI_(FALLO|INFO)|tipos' || true
+    py python -m gpi cargar "$1" | tail -2; r=${PIPESTATUS[0]}
+    [ "$r" = "3" ] && { rojo "Los hitos quedaron con el tipo genérico (los tipos propios no se pudieron habilitar)."; r=0; }
+  fi
+  return "$r"
+}
+
+iniciar() {
+  requiere_docker; crear_env; completar_env
+  azul "Levantando PostgreSQL y preparando la base de datos (en orden, para evitar carreras de arranque)"
+  "${DC[@]}" up -d db cache mailpit || exit 1
+  for _ in $(seq 1 60); do "${DC[@]}" exec -T db pg_isready -U postgres -q 2>/dev/null && break; sleep 2; done
+  # El seeder crea y migra la base ANTES de que arranquen web, worker y cron.
+  "${DC[@]}" run --rm -T seeder 2>&1 | grep -vE '^\s*(->|--|==|[DI], \[)' | tail -15
+  [ "${PIPESTATUS[0]}" = "0" ] || { rojo "Falló la preparación de la base de datos. Revisa: ./gpi logs seeder"; exit 1; }
+  azul "Levantando OpenProject"
+  "${DC[@]}" up -d --build || exit 1
+  esperar_openproject || exit 1
+  if [ -n "$(valor OP_API_KEY)" ]; then "${DC[@]}" --profile servicio up -d programador panel; fi
+}
+
+actualizar() { # aplica una versión nueva de GPI sobre una instalación que ya tiene datos
+  requiere_docker
+  [ -f .env ] || { rojo "No hay instalación previa: usa ./gpi instalar"; exit 1; }
+  completar_env
+  azul "Reconstruyendo los componentes propios"
+  "${DC[@]}" --profile herramientas build gpi || exit 1
+  configurar || exit 1
+  azul "Pruebas automáticas"
+  py python -m pytest -q || rojo "Hay pruebas automáticas que fallan (revísalas con ./gpi pruebas)."
+  azul "Reiniciando avisos y panel"
+  "${DC[@]}" --profile servicio up -d --force-recreate programador panel
+  py python -m gpi estado
+  echo; echo "  Panel de la cartera   $PANEL"
+}
+
+resumen_final() {
+  cat <<FIN
+
+  GPI está funcionando.
+
+  Panel de la cartera $PANEL   clave: $(valor GPI_PANEL_CLAVE)
+  OpenProject        $URL
+  Usuario / clave    admin / $(valor GPI_ADMIN_PASSWORD)
+  Buzón de correo    http://localhost:8025   (aquí llegan los avisos de prueba)
+
+  Órdenes útiles     ./gpi estado · ./gpi avisos · ./gpi resumen --forzar
+                     ./gpi consulta vencimientos --dias 30 · ./gpi consulta carga · ./gpi consulta saldo
+                     ./gpi cargar datos/mi_planilla.csv · ./gpi respaldo · ./gpi detener
+FIN
+}
+
+case "${1:-ayuda}" in
+  instalar)
+    T0=$(date +%s)
+    iniciar
+    configurar || exit 1
+    azul "Construyendo los componentes propios y ejecutando las pruebas automáticas"
+    "${DC[@]}" --profile herramientas build gpi || exit 1
+    py python -m pytest -q || rojo "Hay pruebas automáticas que fallan (revísalas con ./gpi pruebas)."
+    if [ "${2:-}" != "--sin-muestra" ]; then
+      azul "Cargando la muestra sintética de 20 proyectos"
+      py python scripts/generar_muestra.py
+      cargar datos/muestra_sintetica.csv | tail -6
+      configurar >/dev/null 2>&1    # vincula atributos y avisos a los proyectos y usuarios recién creados
+    fi
+    azul "Activando el servicio de avisos y resumen semanal"
+    "${DC[@]}" --profile servicio up -d --force-recreate programador panel
+    py python -m gpi estado
+    mkdir -p resultados
+    echo "$(date '+%Y-%m-%d %H:%M') instalación completa en $(( ($(date +%s) - T0) / 60 )) min · $(py python -m gpi estado 2>/dev/null | head -1)" >> resultados/instalacion.log
+    resumen_final
+    ;;
+  iniciar)     iniciar; resumen_final ;;
+  actualizar)  actualizar ;;
+  panel)       open "$PANEL" 2>/dev/null || xdg-open "$PANEL" ;;
+  correo-prueba) requiere_docker; py python -m gpi correo-prueba ;;
+  correo)      requiere_docker; shift; py python -m gpi correo "${@:-listar}" ;;
+  informe)     requiere_docker; [ -n "${2:-}" ] || { rojo "Uso: ./gpi informe CODIGO_DEL_PROYECTO"; exit 1; }
+               py python -m gpi informe "$2" && { open "resultados/informe_cierre_$(echo "$2" | tr 'A-Z' 'a-z').html" 2>/dev/null || true; } ;;
+  detener)     requiere_docker; "${DC[@]}" --profile servicio --profile herramientas stop ;;
+  configurar)  requiere_docker; configurar ;;
+  estado)      requiere_docker; "${DC[@]}" --profile servicio ps --format 'table {{.Service}}\t{{.Status}}'; py python -m gpi estado ;;
+  validar|avisos|resumen|consulta)
+               requiere_docker; py python -m gpi "$@" ;;
+  cargar)      requiere_docker; cargar "${2:-}" ;;
+  muestra)     requiere_docker; py python scripts/generar_muestra.py && cargar datos/muestra_sintetica.csv ;;
+  pruebas)     requiere_docker; shift; py python -m pytest -q "$@" ;;
+  logs)        requiere_docker; shift; "${DC[@]}" --profile servicio logs --tail=100 -f "$@" ;;
+  abrir)       open "$URL" 2>/dev/null || xdg-open "$URL" ;;
+  respaldo)
+    requiere_docker; mkdir -p respaldos; TS=$(date +%Y%m%d_%H%M%S)
+    azul "Respaldando base de datos y adjuntos en respaldos/"
+    "${DC[@]}" exec -T db pg_dump -U postgres -Fc openproject > "respaldos/gpi_${TS}.dump" || { rojo "Falló el respaldo de la base de datos"; exit 1; }
+    "${DC[@]}" exec -T web tar -C /var/openproject/assets -czf - . > "respaldos/gpi_${TS}_adjuntos.tgz" || { rojo "Falló el respaldo de adjuntos"; exit 1; }
+    ls -lh "respaldos/gpi_${TS}".* "respaldos/gpi_${TS}_adjuntos.tgz" 2>/dev/null | awk '{print "  " $NF " (" $5 ")"}'
+    ;;
+  restaurar)
+    requiere_docker
+    DUMP="${2:-}"; [ -f "$DUMP" ] || { rojo "Uso: ./gpi restaurar respaldos/gpi_FECHA.dump"; exit 1; }
+    ADJ="${DUMP%.dump}_adjuntos.tgz"
+    printf 'Esto REEMPLAZA todos los datos actuales por los de %s. Escribe SI para continuar: ' "$DUMP"; read -r R
+    [ "$R" = "SI" ] || { echo "Cancelado."; exit 0; }
+    "${DC[@]}" --profile servicio stop web worker cron programador panel hocuspocus
+    "${DC[@]}" exec -T db dropdb -U postgres --force --if-exists openproject
+    "${DC[@]}" exec -T db createdb -U postgres openproject
+    "${DC[@]}" exec -T db pg_restore -U postgres -d openproject --no-owner < "$DUMP" || rojo "pg_restore informó advertencias."
+    if [ -f "$ADJ" ]; then
+      "${DC[@]}" run --rm -T --no-deps --entrypoint bash web -c 'tar -C /var/openproject/assets -xzf -' < "$ADJ"
+    fi
+    "${DC[@]}" up -d; esperar_openproject
+    [ -n "$(valor OP_API_KEY)" ] && "${DC[@]}" --profile servicio up -d programador panel
+    echo "Restauración terminada."
+    ;;
+  reinstalar)
+    requiere_docker
+    printf 'Esto BORRA todos los datos de OpenProject y reinstala desde cero. Escribe SI para continuar: '; read -r R
+    [ "$R" = "SI" ] || { echo "Cancelado."; exit 0; }
+    "${DC[@]}" --profile servicio --profile herramientas down -v
+    fijar OP_API_KEY ""
+    exec "$0" instalar "${2:-}"
+    ;;
+  desinstalar)
+    requiere_docker
+    printf 'Esto BORRA los contenedores y TODOS los datos de OpenProject. Escribe BORRAR para continuar: '; read -r R
+    [ "$R" = "BORRAR" ] && "${DC[@]}" --profile servicio --profile herramientas down -v
+    ;;
+  *)
+    cat <<'FIN'
+GPI — Gestor de Proyectos iDEA UFRO
+
+  ./gpi instalar              instala y deja todo funcionando (primera vez)
+  ./gpi iniciar | detener     enciende o apaga los servicios (los datos se conservan)
+  ./gpi estado                servicios, conexión y resumen de la cartera
+  ./gpi abrir                 abre OpenProject en el navegador
+  ./gpi panel                 abre el panel de la cartera (http://localhost:8090)
+  ./gpi actualizar            aplica una versión nueva de GPI sin borrar datos
+
+  ./gpi validar  <planilla>   valida la planilla sin escribir nada            (RF-01)
+  ./gpi cargar   <planilla>   valida y carga proyectos e hitos                (RF-01)
+  ./gpi avisos                envía los avisos a 15, 10, 5, 3 y 1 días y los de vencidos
+  ./gpi resumen [--forzar]    envía el resumen semanal a la coordinación
+  ./gpi correo-prueba         comprueba que el correo sale con el SMTP configurado
+  ./gpi consulta vencimientos [--dias N]
+  ./gpi consulta carga        hitos pendientes por responsable
+  ./gpi consulta saldo        presupuesto adjudicado y saldo disponible por proyecto
+  ./gpi informe CODIGO        informe de cierre de un proyecto, como respaldo para su rendición
+  ./gpi correo agregar x@y.cl agrega un correo que recibe todos los avisos (también: listar, quitar)
+
+  ./gpi respaldo              respalda base de datos y adjuntos en respaldos/ (RF-13)
+  ./gpi restaurar <archivo>   restaura un respaldo
+  ./gpi pruebas               pruebas automáticas de los componentes propios  (RNF-06)
+  ./gpi configurar            reaplica la configuración de OpenProject        (C-04)
+  ./gpi logs [servicio]       registros (web, worker, cron, db, programador…)
+  ./gpi reinstalar            borra los datos y reinstala desde cero
+  ./gpi desinstalar           borra contenedores y datos
+FIN
+    ;;
+esac

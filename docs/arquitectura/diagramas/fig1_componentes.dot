@@ -1,0 +1,48 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.5, ranksep=0.6, bgcolor="white", pad=0.3, newrank=true, splines=true];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#5f6b7a", penwidth=1.2, margin="0.18,0.10"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#5f6b7a", arrowsize=0.7];
+
+  coord [label="Coordinación y ejecutores\n(navegador)", fillcolor="#fdf2f8", color="#e6007e"];
+  resp  [label="Responsables de hitos\n(correo)", fillcolor="#fdf2f8", color="#e6007e"];
+  planilla [label="Planilla del instituto\n(CSV anonimizado)", shape=note, fillcolor="#fff8e6", color="#b54708"];
+
+  subgraph cluster_srv {
+    label="Servidor · Docker Compose"; labeljust=l; style="rounded,dashed"; color="#98a2b3"; fontcolor="#344054";
+    proxy [label="C-06 Proxy Caddy (HTTPS)", fillcolor="#eef4ff", color="#175cd3"];
+    subgraph cluster_gpi {
+      label="Componentes propios (Python)"; labeljust=l; style="rounded,filled"; fillcolor="#fdf2f8"; color="#e6007e"; fontcolor="#a10058";
+      panel [label="C-03 Panel de la cartera\ninicio · fichas · informe de cierre"];
+      prog  [label="C-03 Programador\navisos diarios · resumen semanal"];
+      carga [label="C-02 Cargador\nvalidación · carga idempotente"];
+      conf  [label="C-04 Configuración\ngpi.json · guion de la plataforma", shape=note];
+      resp5 [label="C-05 Respaldo\ny restauración"];
+    }
+    subgraph cluster_op {
+      label="C-01 OpenProject Community 17.9"; labeljust=l; style="rounded,filled"; fillcolor="#f5f8ff"; color="#175cd3"; fontcolor="#175cd3";
+      web [label="Aplicación web · API REST v3\nproyectos, hitos, roles, adjuntos, Gantt", fillcolor="#ffffff", color="#175cd3"];
+      db  [label="PostgreSQL 17", shape=cylinder, fillcolor="#ffffff", color="#175cd3"];
+    }
+  }
+  smtp  [label="SMTP de la universidad", style="rounded,dashed,filled", fillcolor="#f2f4f7"];
+  disco [label="Respaldos", shape=cylinder, fillcolor="#f2f4f7"];
+
+  { rank=same; coord -> planilla [style=invis]; }
+  { rank=same; panel -> carga -> conf -> prog -> resp5 [style=invis]; }
+  { rank=same; web; db; }
+  { rank=same; smtp -> resp [style=invis]; disco; }
+
+  coord -> proxy;
+  proxy -> panel;
+  planilla -> carga [label="./gpi cargar"];
+  panel -> web [label="lectura y\n3 acciones", color="#e6007e"];
+  prog  -> web [label="lectura", color="#e6007e"];
+  carga -> web [label="alta y\nactualización", color="#e6007e"];
+  conf  -> web [style=dashed];
+  web -> db [arrowhead=none];
+  prog -> smtp [label="avisos"];
+  smtp -> resp [label="correo"];
+  resp5 -> disco;
+  resp5 -> db [style=dashed, constraint=false];
+  web -> smtp [style=invis];
+}

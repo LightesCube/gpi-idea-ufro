@@ -1,0 +1,40 @@
+// Arquitectura de componentes y despliegue de GPI (SRS Figura 1; informe Figura 4.1)
+// Generar: dot -Tpng -Gdpi=200 fig_arquitectura_componentes.dot -o fig_arquitectura_componentes.png
+digraph arquitectura {
+  graph [rankdir=TB, fontname="Liberation Sans", fontsize=15, nodesep=0.35, ranksep=0.5, pad=0.2, newrank=true];
+  node  [shape=box, style="rounded", fontname="Liberation Sans", fontsize=14.5, color="#444444", penwidth=1.3, margin="0.16,0.08"];
+  edge  [fontname="Liberation Sans", fontsize=12.5, color="#555555", penwidth=1.2, arrowsize=0.8];
+
+  usuarios [label="Usuarios\n(navegador web)"];
+  planilla [label="Planillas de proyectos\n(CSV normalizado)", shape=note];
+  repo     [label="Repositorio GitLab UFRO\ncódigo, configuración, docs", shape=folder];
+
+  subgraph cluster_torre {
+    label="Servidor del instituto (torre) · Docker Compose"; labeljust=l; style=dashed; color="#888888";
+    c06 [label="C-06 Proxy y TLS\n(HTTPS)"];
+    c02 [label="C-02 Script de carga\n(Python)"];
+    c03 [label="C-03 Avisos 15/30 días\ny resumen semanal (Python)"];
+    c01 [label="C-01 OpenProject Community 17.9\nproyectos, hitos, Gantt,\navisos por fecha, API v3", style="rounded,filled", fillcolor="#E8EEF7"];
+    c04 [label="C-04 Configuración\nversionada", shape=note];
+    db  [label="PostgreSQL 17", shape=cylinder];
+    c05 [label="C-05 Respaldo\ny restauración"];
+  }
+  smtp  [label="Correo UFRO\n(SMTP)"];
+  disco [label="Disco de respaldo", shape=cylinder];
+
+  usuarios -> c06 [label=" HTTPS"];
+  planilla -> c02;
+  repo -> c02 [style=dotted, label=" despliegue"];
+  c06 -> c01;
+  c02 -> c01 [label=" API v3"];
+  c03 -> c01 [label=" API v3"];
+  c04 -> c01 [style=dashed, label=" aplica"];
+  c01 -> db;
+  db -> c05 [style=dashed, arrowhead=none];
+  c05 -> disco;
+  c01 -> smtp [label=" avisos ≤ 7 días"];
+  c03 -> smtp [label=" avisos 15/30 días\n y resumen"];
+  {rank=same; usuarios; planilla; repo}
+  {rank=same; c06; c02; c03}
+  {rank=same; c01; c04}
+}

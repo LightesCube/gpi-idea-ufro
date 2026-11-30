@@ -1,0 +1,53 @@
+// Figura 3. Procedimiento de descarga, instalación y puesta en marcha de OpenProject (diagrama de actividad)
+// Generar: dot -Tpng -Gdpi=200 fig3_instalacion_puesta_en_marcha.dot -o fig3_instalacion_puesta_en_marcha.png
+digraph instalacion {
+  graph [rankdir=TB, fontname="Liberation Sans", fontsize=15, nodesep=0.35, ranksep=0.28, pad=0.2, newrank=true];
+  node  [shape=box, style="rounded", fontname="Liberation Sans", fontsize=15, color="#444444", penwidth=1.3, margin="0.12,0.05"];
+  edge  [fontname="Liberation Sans", fontsize=13.5, color="#555555", penwidth=1.2, arrowsize=0.75];
+
+  ini [label="", shape=circle, style=filled, fillcolor="#444444", width=0.22, height=0.22, fixedsize=true];
+  fin [label="", shape=doublecircle, style=filled, fillcolor="#444444", width=0.18, height=0.18, fixedsize=true];
+
+  subgraph cluster_a {
+    label="A. Preparar el servidor"; labeljust=l; style=dashed; color="#888888";
+    a1 [label="Verificar hardware: 4 núcleos ≥ 2 GHz,\n4 GB RAM (8 GB rec.), 20 GB libres"];
+    a2 [label="Instalar Docker Engine y plugin Compose;\nfijar IP interna y abrir el puerto"];
+  }
+  subgraph cluster_b {
+    label="B. Descargar y configurar"; labeljust=l; style=dashed; color="#888888";
+    b1 [label="git clone opf/openproject-docker-compose\n--branch=stable/17"];
+    b2 [label="cp .env.example .env · TAG ≥ 17.9 · POSTGRES_VERSION=17\nsecretos propios · host y puerto"];
+    b3 [label="Crear /var/openproject/assets (dueño 1000:1000)\ny docker-compose.override.yml (SMTP, idioma)"];
+  }
+  subgraph cluster_c {
+    label="C. Levantar y verificar"; labeljust=l; style=dashed; color="#888888";
+    c1 [label="docker compose up -d --build --pull always"];
+    c2 [label="¿/health_checks/default\nresponde 200?", shape=diamond, style="", height=1.0];
+    c3 [label="Revisar docker compose logs;\ncorregir .env u override"];
+  }
+  subgraph cluster_d {
+    label="D. Configurar la plataforma (C-04)"; labeljust=l; style=dashed; color="#888888";
+    d1 [label="Ingresar como admin y cambiar la clave inicial"];
+    d2 [label="Tipos de hito, campos de proyecto, roles,\nmódulos, avisos por fecha y prueba de SMTP", style="rounded,filled", fillcolor="#E8EEF7"];
+    d3 [label="Crear cuenta de servicio y su token API"];
+  }
+  subgraph cluster_e {
+    label="E. Poner en marcha"; labeljust=l; style=dashed; color="#888888";
+    e1 [label="Ejecutar C-02 en modo validación (RF-02)"];
+    e2 [label="¿Planilla sin errores?", shape=diamond, style="", height=0.9];
+    e3 [label="Corregir la planilla\ncon la coordinación"];
+    e4 [label="Cargar la muestra (RF-01) y programar\nC-03 (resumen) y C-05 (respaldo diario)"];
+  }
+
+  ini -> a1 -> a2 -> b1 -> b2 -> b3 -> c1 -> c2;
+  c2 -> d1 [label=" sí"];
+  c2 -> c3 [label=" no"];
+  c3 -> c1 [constraint=false];
+  d1 -> d2 -> d3 -> e1 -> e2;
+  e2 -> e4 [label=" sí"];
+  e2 -> e3 [label=" no"];
+  e3 -> e1 [constraint=false];
+  e4 -> fin;
+  {rank=same; c2; c3}
+  {rank=same; e2; e3}
+}

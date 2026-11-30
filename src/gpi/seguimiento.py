@@ -1,0 +1,115 @@
+"""Lectura de los hitos de la cartera GPI desde OpenProject, base de avisos y consultas."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from datetime import date
+
+from .cliente import OpenProject
+from .config import Config, norm
+
+
+@dataclass
+class HitoVivo:
+    id: int
+    asunto: str
+    tipo: str
+    fecha: date
+    proyecto: str
+    proyecto_href: str
+    fuente: str
+    responsable: str
+    responsable_href: str | None
+    cerrado: bool
+    url: str
+    proyecto_cerrado: bool = False
+    cumplido_el: date | None = None
+
+    def dias(self, hoy: date) -> int:
+        return (self.fecha - hoy).days
+
+
+_DESC = re.compile(r"\*\*(.+?):\*\*\s*([^\n*]+)")
+
+
+def _atributos(op: OpenProject, cfg: Config, p: dict) -> dict:
+    """Atributos GPI de un proyecto: desde los campos personalizados y, si faltan, desde la descripción."""
+    desc = {norm(k): v.strip() for k, v in _DESC.findall((p.get("description") or {}).get("raw") or "")}
+    campos = op.atributos_proyecto()
+    salida: dict = {}
+    for campo, nombre in cfg.atributos.items():
+        clave = campos.get(nombre, {}).get("clave")
+        valor = None
+        if clave:
+            valor = p.get(clave)
+            if valor is None:
+                valor = (p.get("_links", {}).get(clave) or {}).get("title")
+        if valor in (None, ""):
+            valor = desc.get(norm(nombre)) or desc.get({"fecha_inicio": "inicio", "fecha_termino": "termino"}.get(campo, ""))
+            valor = valor.strip(" ·") if isinstance(valor, str) else valor
+        salida[campo] = valor
+    for campo in ("presupuesto_adjudicado", "saldo_disponible"):
+        try:
+            salida[campo] = int(float(str(salida.get(campo)).replace(".", "").replace(",", ""))) if salida.get(campo) not in (None, "") else None
+        except ValueError:
+            salida[campo] = None
+    return salida
+
+
+def proyectos_gpi(op: OpenProject, cfg: Config | None = None) -> dict[str, dict]:
+    """Proyectos cargados por GPI: los que cuelgan de un agrupador «fuente-…».
+
+    {href: {nombre, identificador, fuente, activo, estado, cerrado, presupuesto, saldo, responsable, ejecutor, termino}}
+    """
+    todos = op.proyectos()
+    padres = {op.href(p): p.get("name", "").replace("Fuente ", "", 1) for p in todos
+              if p.get("identifier", "").startswith("fuente-")}
+    salida: dict[str, dict] = {}
+    for p in todos:
+        if p.get("_links", {}).get("parent", {}).get("href") not in padres:
+            continue
+        info = {"id": p.get("id"), "nombre": p.get("name", ""), "identificador": p.get("identifier", ""),
+                "fuente": padres[p["_links"]["parent"]["href"]], "activo": p.get("active", True) is not False,
+                "estado": None, "cerrado": False, "presupuesto": None, "saldo": None,
+                "responsable": None, "ejecutor": None, "termino": None}
+        if cfg is not None:
+            a = _atributos(op, cfg, p)
+            info.update(estado=a.get("estado_proyecto") or cfg.estado_defecto, presupuesto=a.get("presupuesto_adjudicado"),
+                        saldo=a.get("saldo_disponible"), responsable=a.get("responsable"), ejecutor=a.get("ejecutor"),
+                        termino=a.get("fecha_termino"))
+            info["cerrado"] = cfg.proyecto_cerrado(info["estado"])
+        info["cerrado"] = info["cerrado"] or not info["activo"]
+        salida[op.href(p)] = info
+    return salida
+
+
+def hitos(op: OpenProject, cfg: Config, solo_abiertos: bool = True, cartera: dict | None = None) -> list[HitoVivo]:
+    """Hitos de la cartera. Con solo_abiertos se omiten los cumplidos y los de proyectos cerrados o archivados."""
+    cartera = cartera if cartera is not None else proyectos_gpi(op, cfg)
+    cerrados = op.hrefs_cerrados()
+    filtros = op.filtros({"status": {"operator": "o", "values": []}}) if solo_abiertos else "[]"
+    salida: list[HitoVivo] = []
+    for wp in op.paquetes(filtros=filtros):
+        enlaces = wp.get("_links", {})
+        proyecto = enlaces.get("project", {})
+        if proyecto.get("href") not in cartera:
+            continue
+        if solo_abiertos and cartera[proyecto["href"]]["cerrado"]:
+            continue
+        valor = wp.get("date") or wp.get("dueDate")
+        if not valor:
+            continue
+        asunto = wp.get("subject", "")
+        tipo = (cfg.tipo_canonico(enlaces.get("type", {}).get("title", ""))
+                or cfg.tipo_canonico(asunto.split(" · ")[0]) or enlaces.get("type", {}).get("title", "Hito"))
+        responsable = enlaces.get("assignee", {}) or {}
+        m = re.search(r"Cumplido el (\d{4}-\d{2}-\d{2})", (wp.get("description") or {}).get("raw") or "")
+        salida.append(HitoVivo(
+            id=wp["id"], asunto=asunto, tipo=tipo, fecha=date.fromisoformat(valor),
+            proyecto=cartera[proyecto["href"]]["nombre"], proyecto_href=proyecto["href"],
+            fuente=cartera[proyecto["href"]]["fuente"], responsable=responsable.get("title") or "(sin responsable)",
+            responsable_href=responsable.get("href"), cerrado=enlaces.get("status", {}).get("href") in cerrados,
+            url=f"{cfg.op_url_publica}/work_packages/{wp['id']}",
+            proyecto_cerrado=cartera[proyecto["href"]]["cerrado"],
+            cumplido_el=date.fromisoformat(m.group(1)) if m else None))
+    return sorted(salida, key=lambda h: h.fecha)
