@@ -16,7 +16,7 @@ rendición.
 
 | Documento | Archivo | Para qué sirve |
 |---|---|---|
-| Informe de titulación (Entrega 3, v12) | [PDF](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v12.pdf) · [Word](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v12.docx) | Problema, metodología, resultados y discusión. El Anexo C reúne las vistas del panel |
+| Informe de titulación (Entrega 3, v13) | [PDF](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v13.pdf) · [Word](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v13.docx) | Problema, metodología, resultados y discusión. El Anexo C reúne las vistas del panel |
 | Especificación de requisitos (SRS), Revisión 4.0 | [PDF](docs/srs/SRS_GPI_Rev4.0.pdf) · [Word](docs/srs/SRS_GPI_Rev4.0.docx) | Requisitos RF-01 a RF-13 y RNF-01 a RNF-08, casos de uso, pruebas P-01 a P-13 y acuerdos |
 | Documento de arquitectura, Revisión 2.0 | [PDF](docs/arquitectura/Arquitectura_GPI_Rev2.0.pdf) · [Word](docs/arquitectura/Arquitectura_GPI_Rev2.0.docx) | Vistas 4+1, componentes C-01 a C-06, decisiones DA-01 a DA-09, calidad y riesgos |
 | Vistas del panel | [docs/diseno/](docs/diseno/) · [Figma](https://www.figma.com/design/IvQJZd5PbabKcGR444IFOz) | Las nueve pantallas, el mapa de navegación, el ciclo de un hito y la escalera de avisos |
