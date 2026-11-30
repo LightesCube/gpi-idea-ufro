@@ -12,7 +12,7 @@ x-gpi-openproject: &gpi_openproject
   OPENPROJECT_SMTP__USER__NAME: "${SMTP_USER:-}"
   OPENPROJECT_SMTP__PASSWORD: "${SMTP_PASS:-}"
   OPENPROJECT_SMTP__ENABLE__STARTTLS__AUTO: "${SMTP_TLS:-false}"
-  OPENPROJECT_MAIL__FROM: "${GPI_REMITENTE:-gpi@gpi.local}"
+  OPENPROJECT_MAIL__FROM: "Gestor de Proyectos iDEA UFRO <${GPI_REMITENTE:-gpi@gpi.local}>"
 
 x-gpi-python: &gpi_python
   build:

@@ -15,7 +15,7 @@ apellido = partes[1].to_s.empty? ? 'GPI' : partes[1..].join(' ')
 begin
   Setting.password_min_length = 10 if Setting.password_min_length.to_i < 10
   Setting.password_active_rules = %w[lowercase uppercase numeric]
-  Setting.password_min_adhered_rules = 3
+  Setting.password_min_adhered_rules = 3 if Setting.respond_to?(:password_min_adhered_rules=)
   puts "GPI_INFO regla de claves: mínimo #{Setting.password_min_length} caracteres; tipos #{Setting.password_active_rules.join(', ')}"
 rescue StandardError => e
   puts "GPI_INFO no se pudo ajustar la regla de claves: #{e.message}"

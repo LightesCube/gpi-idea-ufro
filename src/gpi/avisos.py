@@ -14,6 +14,7 @@ import smtplib
 from collections import defaultdict
 from datetime import date, datetime
 from email.message import EmailMessage
+from email.utils import formataddr
 from pathlib import Path
 from typing import Callable
 
@@ -29,7 +30,9 @@ def enviar_smtp(cfg: Config) -> Callable[..., str]:
         if not cfg.smtp_host:
             return "simulado (sin SMTP configurado)"
         msg = EmailMessage()
-        msg["Subject"], msg["From"], msg["To"] = asunto, cfg.remitente, ", ".join(para)
+        nombre = f"{cfg.panel.get('titulo', 'Gestor de Proyectos')} {cfg.panel.get('institucion', 'iDEA UFRO')}"
+        remitente = cfg.remitente if "<" in cfg.remitente else formataddr((nombre, cfg.remitente))
+        msg["Subject"], msg["From"], msg["To"] = asunto, remitente, ", ".join(para)
         msg.set_content(cuerpo)
         if html:
             msg.add_alternative(html, subtype="html")

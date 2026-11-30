@@ -31,7 +31,7 @@ paso('regla de claves (3 de 4 tipos, 10 caracteres)') do
   begin
     Setting.password_min_length = 10 if Setting.password_min_length.to_i < 10
     Setting.password_active_rules = %w[lowercase uppercase numeric]
-    Setting.password_min_adhered_rules = 3
+    Setting.password_min_adhered_rules = 3 if Setting.respond_to?(:password_min_adhered_rules=)
     puts "GPI_INFO regla de claves: mínimo #{Setting.password_min_length} caracteres; tipos #{Setting.password_active_rules.join(', ')}"
   rescue StandardError => e
     puts "GPI_INFO no se pudo ajustar la regla de claves: #{e.message}"
@@ -192,8 +192,7 @@ paso('atributos de proyecto') do
 end
 
 paso('correos de OpenProject: remitente y explicación') do
-  remitente = ENV['GPI_REMITENTE'].to_s.strip
-  Setting.mail_from = "Gestor de Proyectos iDEA UFRO <#{remitente}>" unless remitente.empty?
+  # El remitente (mail_from) se fija por variable de entorno en infra/docker-compose.gpi.yml
   sitio = ENV['GPI_SITIO_URL'].to_s.strip
   contacto = ENV['GPI_COORDINACION'].to_s.split(',').map(&:strip).reject { |c| c.empty? || c.end_with?('.local') }.first
   encabezado = 'Este correo lo envía el Gestor de Proyectos del Instituto iDEA de la Universidad de La Frontera (GPI), ' \
