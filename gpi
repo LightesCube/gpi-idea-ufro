@@ -176,18 +176,18 @@ case "${1:-ayuda}" in
     printf 'Repite la clave: '; read -rs K2; echo
     [ "$K1" = "$K2" ] || { rojo "Las claves no coinciden. No se cambió nada."; exit 1; }
     [ ${#K1} -ge 10 ] || { rojo "La clave debe tener al menos 10 caracteres. No se cambió nada."; exit 1; }
-    azul "Creando o actualizando «$L» en OpenProject"
+    azul "Creando o actualizando «${L}» en OpenProject"
     salida=$("${DC[@]}" exec -T -e GPI_U_LOGIN="$L" -e GPI_U_CLAVE="$K1" -e GPI_U_NOMBRE="$N" -e GPI_U_CORREO="$C" \
              -e GPI_U_ADMIN="${GPI_U_ADMIN:-1}" web bash -c 'cat > /tmp/gpi_usuario.rb && bundle exec rails runner /tmp/gpi_usuario.rb' \
              < config/usuario_openproject.rb 2>&1)
     echo "$salida" | grep -E '^GPI_(OK|FALLO)' || { rojo "OpenProject no respondió:"; echo "$salida" | tail -5; exit 1; }
     echo "$salida" | grep -q '^GPI_FALLO' && exit 1
-    azul "Creando o actualizando «$L» en el panel"
+    azul "Creando o actualizando «${L}» en el panel"
     printf '%s\n' "$K1" | py python -m gpi usuario fijar "$L" --nombre "$N" || exit 1
     if [ "$(printf '%s' "$L" | tr 'A-Z' 'a-z')" = "admin" ]; then
       fijar GPI_ADMIN_PASSWORD "$K1"; echo "La clave del administrador quedó también en .env, para que ./gpi configurar la conserve."
     fi
-    echo "Listo: «$L» entra con la misma clave al panel ($PANEL) y a OpenProject ($URL)."
+    echo "Listo: «${L}» entra con la misma clave al panel ($PANEL) y a OpenProject ($URL)."
     ;;
   usuarios)    requiere_docker; py python -m gpi usuario listar ;;
   usuario-quitar)
