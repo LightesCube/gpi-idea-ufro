@@ -54,7 +54,9 @@ class OpenProject:
 
     def _sin_proyectos(self) -> bool:
         try:
-            datos = self.get("/api/v3/projects", pageSize=1)
+            # Solo cuentan los proyectos activos: los de demostración quedan archivados y no dan permisos.
+            datos = self.get("/api/v3/projects", pageSize=1,
+                             filters=self.filtros({"active": {"operator": "=", "values": ["t"]}}))
         except ErrorOpenProject:
             return False
         return not datos.get("total", 0)
