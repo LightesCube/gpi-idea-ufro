@@ -80,6 +80,8 @@ Para revisar solo las pruebas automáticas, sin Docker: `pip install -r requirem
 ./gpi iniciar | detener | estado        # encender, apagar y revisar el sistema
 ./gpi validar datos/planilla.csv        # RF-01: valida la planilla e informa fila, campo y motivo
 ./gpi cargar  datos/planilla.csv        # RF-01: carga; repetirla actualiza y no duplica
+python3 herramientas/convertir_seguimiento.py seguimiento.xlsx datos/seguimiento_idea.csv
+                                         # convierte la planilla «Seguimiento - Avances Proyectos» del instituto (requiere openpyxl)
 ./gpi avisos                            # RF-08: avisos escalonados y de vencidos
 ./gpi resumen --forzar                  # RF-11: resumen semanal a la coordinación
 ./gpi consulta vencimientos --dias 30   # RF-09: hitos que vencen en los próximos días

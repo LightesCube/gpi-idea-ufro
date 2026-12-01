@@ -4,20 +4,29 @@
   "tipos_hito": {
     "Informe de avance":  {"sinonimos": ["informe", "informe de avance", "informe tecnico", "informe tecnico de avance", "avance"]},
     "Informe final":      {"sinonimos": ["informe final", "informe tecnico final", "final"]},
-    "Boleta de garantía": {"sinonimos": ["boleta", "boleta de garantia", "garantia", "vencimiento de boleta", "vencimiento de boleta de garantia"]}
+    "Boleta de garantía": {"sinonimos": ["boleta", "boleta de garantia", "garantia", "vencimiento de boleta", "vencimiento de boleta de garantia"]},
+    "Postulación":        {"sinonimos": ["postulacion", "cierre de postulacion", "cierre postulacion"]},
+    "Notificación de resultados": {"sinonimos": ["notificacion", "resultados", "fallo", "adjudicacion"]},
+    "Inicio de ejecución": {"sinonimos": ["inicio", "inicio de ejecucion", "mes inicio"]},
+    "Término de ejecución": {"sinonimos": ["termino", "termino de ejecucion", "fin", "mes fin", "mes termino"]},
+    "Actividad del proyecto": {"sinonimos": ["actividad", "hito", "hito del proyecto", "entregable"]}
   },
   "avisos": {
     "escalones_dias": [15, 10, 5, 3, 1],
     "repetir_vencidos_dias": 7,
-    "escalar_a_coordinacion_desde_dias": 3
+    "escalar_a_coordinacion_desde_dias": 3,
+    "_max_dias_vencido": "Los hitos vencidos hace más de estos días siguen en el panel, pero dejan de generar correos.",
+    "max_dias_vencido": 30
   },
   "informe_rendicion": {"dias_antes_del_termino": 30},
-  "estados_proyecto": ["Adjudicado", "Firma de convenio y resolución", "En proceso", "Cierre"],
+  "estados_proyecto": ["En preparación", "Postulado", "Adjudicado", "Firma de convenio y resolución", "En proceso", "Cierre",
+                       "Terminado", "No adjudicado", "No postulado", "No ejecutado"],
   "estado_proyecto_por_defecto": "En proceso",
-  "estados_proyecto_cerrados": ["Cierre"],
+  "estados_proyecto_cerrados": ["Cierre", "Terminado", "No adjudicado", "No postulado", "No ejecutado"],
   "resumen_semanal": {"dia_semana": 0, "horizonte_dias": 30},
   "hora_avisos": "08:00",
-  "usuarios": {"crear_si_no_existen": true, "dominio_correo": "gpi.local"},
+  "_usuarios": "Sin crear cuentas: un responsable que no tiene cuenta queda como texto y sus avisos van a la coordinación.",
+  "usuarios": {"crear_si_no_existen": false, "dominio_correo": "gpi.local"},
   "atributos_proyecto": {
     "fuente": "Fuente de financiamiento",
     "estado_proyecto": "Estado del proyecto",
@@ -26,7 +35,8 @@
     "fecha_inicio": "Fecha de inicio",
     "fecha_termino": "Fecha de término",
     "presupuesto_adjudicado": "Presupuesto adjudicado",
-    "saldo_disponible": "Saldo disponible"
+    "saldo_disponible": "Saldo disponible",
+    "anio": "Año"
   },
   "panel": {
     "titulo": "Gestor de Proyectos",

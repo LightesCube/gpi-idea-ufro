@@ -1,6 +1,7 @@
 """Lectura y validación de la planilla de carga (RF-01). Diccionario de datos: SRS, sección 3.
 
-Una fila por hito. Los datos del proyecto se repiten en cada fila y deben coincidir.
+Una fila por hito. Los datos del proyecto se repiten en cada fila y deben coincidir. Una fila sin
+tipo_hito registra solo el proyecto (por ejemplo, una postulación que todavía no tiene hitos).
 """
 from __future__ import annotations
 
@@ -14,9 +15,9 @@ from .config import Config, norm
 
 COLUMNAS = ["codigo_proyecto", "nombre_proyecto", "fuente", "responsable", "ejecutor", "fecha_inicio",
             "fecha_termino", "tipo_hito", "fecha_hito", "responsable_hito", "estado", "fecha_cumplimiento"]
-OBLIGATORIAS = COLUMNAS[:10]
+OBLIGATORIAS = ["codigo_proyecto", "nombre_proyecto", "fuente"]
 # Columnas opcionales del proyecto: si no vienen, el proyecto se carga igual.
-OPCIONALES = ["estado_proyecto", "presupuesto_adjudicado", "saldo_disponible"]
+OPCIONALES = ["estado_proyecto", "presupuesto_adjudicado", "saldo_disponible", "anio", "descripcion_proyecto"]
 DE_PROYECTO = ["nombre_proyecto", "fuente", "responsable", "ejecutor", "fecha_inicio", "fecha_termino", *OPCIONALES]
 
 
@@ -44,10 +45,13 @@ class Hito:
     responsable: str
     cumplido: bool
     fecha_cumplimiento: date | None
+    descripcion: str = ""
+    orden: str = ""             # distingue hitos del mismo tipo y fecha (p. ej., actividades 1, 2 y 3)
 
     def asunto(self, codigo: str) -> str:
-        """Clave de idempotencia visible: tipo + código de proyecto + fecha (RF-01)."""
-        return f"{self.tipo} · {codigo} · {self.fecha.isoformat()}"
+        """Clave de idempotencia visible: tipo (y orden) + código de proyecto + fecha (RF-01)."""
+        tipo = f"{self.tipo} {self.orden}" if self.orden else self.tipo
+        return f"{tipo} · {codigo} · {self.fecha.isoformat()}"
 
 
 @dataclass
@@ -57,11 +61,13 @@ class Proyecto:
     fuente: str
     responsable: str
     ejecutor: str
-    fecha_inicio: date
-    fecha_termino: date
+    fecha_inicio: date | None
+    fecha_termino: date | None
     estado: str = "En proceso"
     presupuesto: int | None = None      # presupuesto adjudicado, en pesos
     saldo: int | None = None            # saldo disponible informado por el ejecutor, en pesos
+    anio: str = ""                      # año o años de seguimiento, p. ej. «2024, 2025»
+    descripcion: str = ""               # descripción y comentarios del proyecto
     hitos: list[Hito] = field(default_factory=list)
 
     @property
@@ -100,13 +106,11 @@ def _fecha(valor: str) -> date:
 
 def leer(ruta: Path) -> tuple[list[str], list[dict[str, str]]]:
     with ruta.open(encoding="utf-8-sig", newline="") as fh:
-        muestra = fh.read(4096)
+        # El separador se deduce del encabezado: las descripciones pueden traer comas, puntos y coma y saltos de línea.
+        encabezado = fh.readline()
         fh.seek(0)
-        try:
-            dialecto = csv.Sniffer().sniff(muestra, delimiters=",;\t")
-        except csv.Error:
-            dialecto = csv.excel
-        lector = csv.DictReader(fh, dialect=dialecto)
+        separador = max(",;\t", key=encabezado.count)
+        lector = csv.DictReader(fh, delimiter=separador)
         encabezado = [norm(c).replace(" ", "_") for c in (lector.fieldnames or [])]
         filas = [{norm(k or "").replace(" ", "_"): (v or "").strip() for k, v in f.items()} for f in lector]
     return encabezado, filas
@@ -135,6 +139,13 @@ def validar(ruta: Path, cfg: Config) -> Resultado:
         for c in OBLIGATORIAS:
             if not f.get(c):
                 problemas.append(Problema(n, c, "campo obligatorio vacío"))
+        con_hito = bool(f.get("tipo_hito") or f.get("fecha_hito"))
+        if con_hito:
+            for c in ("tipo_hito", "fecha_hito"):
+                if not f.get(c):
+                    problemas.append(Problema(n, c, "campo obligatorio vacío (la fila tiene un hito)"))
+        if f.get("anio") and not re.fullmatch(r"\s*\d{4}(\s*,\s*\d{4})*\s*", f["anio"]):
+            problemas.append(Problema(n, "anio", f"«{f['anio']}» no es válido; use un año o varios separados por coma (2024, 2025)"))
 
         fuente = cfg.fuente_canonica(f.get("fuente", ""))
         if f.get("fuente") and not fuente:
@@ -154,7 +165,8 @@ def validar(ruta: Path, cfg: Config) -> Resultado:
         ini, fin, fh_, fc = (fechas[c] for c in ("fecha_inicio", "fecha_termino", "fecha_hito", "fecha_cumplimiento"))
         if ini and fin and ini > fin:
             problemas.append(Problema(n, "fecha_termino", "es anterior a fecha_inicio"))
-        if ini and fh_ and fh_ < ini:
+        previos = {"Postulación", "Notificación de resultados"}      # ocurren antes del inicio de la ejecución
+        if ini and fh_ and fh_ < ini and tipo not in previos:
             problemas.append(Problema(n, "fecha_hito", "es anterior al inicio del proyecto"))
 
         estado_proy = cfg.estado_canonico(f.get("estado_proyecto", "")) if f.get("estado_proyecto") else cfg.estado_defecto
@@ -191,7 +203,7 @@ def validar(ruta: Path, cfg: Config) -> Resultado:
                         problemas.append(Problema(n, c, f"no coincide con la fila {n0} del mismo proyecto"))
             else:
                 primera[codigo] = (n, f)
-            clave = (norm(codigo), tipo, fh_)
+            clave = (norm(codigo), tipo, fh_, f.get("orden_hito", ""))
             if tipo and fh_:
                 if clave in claves:
                     problemas.append(Problema(n, "fecha_hito", f"hito duplicado (misma clave que la fila {claves[clave]})"))
@@ -200,9 +212,13 @@ def validar(ruta: Path, cfg: Config) -> Resultado:
 
         if len([p for p in problemas if p.grave]) > antes:
             continue
-        p = proyectos.setdefault(codigo, Proyecto(codigo, f["nombre_proyecto"], fuente, f["responsable"],
-                                                  f["ejecutor"], ini, fin, estado_proy, presupuesto, saldo))
-        p.hitos.append(Hito(n, tipo, fh_, f["responsable_hito"], estado == "cumplido", fc))
+        anio = ", ".join(sorted({x.strip() for x in f.get("anio", "").split(",") if x.strip()}))
+        p = proyectos.setdefault(codigo, Proyecto(codigo, f["nombre_proyecto"], fuente, f.get("responsable", ""),
+                                                  f.get("ejecutor", ""), ini, fin, estado_proy, presupuesto, saldo,
+                                                  anio, f.get("descripcion_proyecto", "")))
+        if con_hito:
+            p.hitos.append(Hito(n, tipo, fh_, f.get("responsable_hito", ""), estado == "cumplido", fc,
+                                f.get("descripcion_hito", ""), f.get("orden_hito", "")))
 
     return Resultado(list(proyectos.values()), problemas, len(filas))
 

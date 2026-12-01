@@ -33,14 +33,26 @@ class Cargador:
         self.registro.append({"entidad": entidad, "clave": clave, "accion": accion, "detalle": detalle})
 
     # ---------------------------------------------------------------- usuarios
+    def _por_nombre(self, identificador: str) -> dict | None:
+        """Usuario existente cuyo nombre contiene todas las palabras del identificador («Fabiola Vásquez»
+        encuentra a «Fabiola Vásquez-Miranda»). Si hay más de uno posible, no se elige ninguno."""
+        palabras = set(re.findall(r"[a-z0-9]+", norm(identificador)))
+        if len(palabras) < 2:
+            return None
+        candidatos = [u for u in self.op.usuarios()
+                      if palabras <= set(re.findall(r"[a-z0-9]+", norm(f'{u.get("name", "")} {u.get("login", "")}')))]
+        return candidatos[0] if len(candidatos) == 1 else None
+
     def usuario(self, identificador: str) -> str | None:
-        """href del usuario asociado al identificador anonimizado; lo crea si no existe."""
+        """href del usuario asociado al identificador; lo busca por login y por nombre, y lo crea si así se configura."""
+        if not (identificador or "").strip():
+            return None
         login = _login(identificador)
         if login in self._usuarios:
             return self._usuarios[login]
         href = None
         try:
-            u = self.op.usuario_por_login(login)
+            u = self.op.usuario_por_login(login) or self._por_nombre(identificador)
             if not u and self.cfg.usuarios.get("crear_si_no_existen", True):
                 u = self.op.crear_usuario({
                     "login": login, "email": f"{login}@{self.cfg.usuarios.get('dominio_correo', 'gpi.local')}",
@@ -65,20 +77,29 @@ class Cargador:
         return self.op.href(p)
 
     def _cuerpo_proyecto(self, p: Proyecto, padre: str) -> dict:
+        inicio = p.fecha_inicio.isoformat() if p.fecha_inicio else "sin fecha"
+        termino = p.fecha_termino.isoformat() if p.fecha_termino else "sin fecha"
         descripcion = (f"**Código:** {p.codigo}\n\n**Fuente de financiamiento:** {p.fuente}\n\n"
-                       f"**Investigador responsable:** {p.responsable}\n\n**Ejecutor:** {p.ejecutor}\n\n"
+                       f"**Investigador responsable:** {p.responsable or 'sin información'}\n\n"
+                       f"**Ejecutor:** {p.ejecutor or 'sin información'}\n\n"
                        f"**Estado del proyecto:** {p.estado}\n\n"
-                       f"**Inicio:** {p.fecha_inicio.isoformat()} · **Término:** {p.fecha_termino.isoformat()}\n\n")
+                       f"**Inicio:** {inicio} · **Término:** {termino}\n\n")
+        if p.anio:
+            descripcion += f"**Año:** {p.anio}\n\n"
         if p.presupuesto is not None:
             descripcion += f"**Presupuesto adjudicado:** {p.presupuesto}\n\n"
         if p.saldo is not None:
             descripcion += f"**Saldo disponible:** {p.saldo}\n\n"
+        if p.descripcion:
+            descripcion += f"## Descripción\n\n{p.descripcion.strip()}\n\n"
         descripcion += "_Registro cargado por GPI desde la planilla del instituto._"
         cuerpo: dict = {"name": p.nombre[:255], "description": {"raw": descripcion}, "_links": {"parent": {"href": padre}}}
         atributos = self.op.atributos_proyecto()
-        valores = {"fuente": p.fuente, "responsable": p.responsable, "ejecutor": p.ejecutor,
-                   "fecha_inicio": p.fecha_inicio.isoformat(), "fecha_termino": p.fecha_termino.isoformat(),
-                   "estado_proyecto": p.estado, "presupuesto_adjudicado": p.presupuesto, "saldo_disponible": p.saldo}
+        valores = {"fuente": p.fuente, "responsable": p.responsable or None, "ejecutor": p.ejecutor or None,
+                   "fecha_inicio": p.fecha_inicio.isoformat() if p.fecha_inicio else None,
+                   "fecha_termino": p.fecha_termino.isoformat() if p.fecha_termino else None,
+                   "estado_proyecto": p.estado, "presupuesto_adjudicado": p.presupuesto, "saldo_disponible": p.saldo,
+                   "anio": p.anio or None}
         for campo, nombre in self.cfg.atributos.items():
             info = atributos.get(nombre)
             if not info or valores.get(campo) is None:
@@ -135,6 +156,16 @@ class Cargador:
         propios = {norm(n) for n in self.cfg.tipos_hito}
         return next((t for t in self.op.tipos() if t.get("isMilestone") and norm(t.get("name", "")) not in propios), None)
 
+    @staticmethod
+    def _descripcion_hito(h, responsable_href: str | None) -> str:
+        """Descripción del hito: el texto de la planilla, el responsable si no tiene cuenta y la fecha de cumplimiento."""
+        partes = [h.descripcion.strip()] if h.descripcion.strip() else []
+        if h.responsable.strip() and not responsable_href:
+            partes.append(f"**Responsable:** {h.responsable.strip()}")
+        if h.cumplido and h.fecha_cumplimiento:
+            partes.append(f"Cumplido el {h.fecha_cumplimiento.isoformat()} (según planilla).")
+        return "\n\n".join(partes)
+
     def _hitos(self, p: Proyecto, proyecto: dict) -> None:
         existentes = {wp.get("subject"): wp for wp in self.op.paquetes(proyecto["id"])}
         cerrado, inicial = self.op.estado_cerrado(), self.op.estado_inicial()
@@ -155,8 +186,9 @@ class Cargador:
                         cuerpo["_links"]["assignee"] = {"href": responsable}
                     if h.cumplido and cerrado:
                         cuerpo["_links"]["status"] = {"href": self.op.href(cerrado)}
-                    if h.cumplido and h.fecha_cumplimiento:
-                        cuerpo["description"] = {"raw": f"Cumplido el {h.fecha_cumplimiento.isoformat()} (según planilla)."}
+                    texto = self._descripcion_hito(h, responsable)
+                    if texto:
+                        cuerpo["description"] = {"raw": texto}
                     try:
                         self.op.crear_paquete(proyecto["id"], cuerpo)
                     except ErrorOpenProject as e:
@@ -180,6 +212,9 @@ class Cargador:
                     cambios["_links"]["status"] = {"href": self.op.href(inicial)}
                 if responsable and enlaces.get("assignee", {}).get("href") != responsable:
                     cambios["_links"]["assignee"] = {"href": responsable}
+                texto = self._descripcion_hito(h, responsable)
+                if texto and texto.strip() != ((wp.get("description") or {}).get("raw") or "").strip():
+                    cambios["description"] = {"raw": texto}
                 propio = self._tipo(h.tipo)
                 if propio and enlaces.get("type", {}).get("href") != self.op.href(propio):
                     try:   # el hito se cargó con el tipo genérico: se pasa a su tipo propio si ya está habilitado
@@ -193,10 +228,12 @@ class Cargador:
                         self._anotar("hito", asunto, "tipo genérico", str(e)[:200])
                 elif not propio:
                     self.cuenta["hitos_con_tipo_generico"] += 1
-                if cambios["_links"]:
+                if cambios["_links"] or "description" in cambios:
+                    if not cambios["_links"]:
+                        del cambios["_links"]
                     self.op.actualizar_paquete(wp, cambios)
                     self.cuenta["hitos_actualizados"] += 1
-                    self._anotar("hito", asunto, "actualizado", ", ".join(cambios["_links"]))
+                    self._anotar("hito", asunto, "actualizado", ", ".join([*cambios.get("_links", {}), *(["descripción"] if "description" in cambios else [])]))
                 else:
                     self.cuenta["hitos_sin_cambios"] += 1
                     self._anotar("hito", asunto, "sin cambios")

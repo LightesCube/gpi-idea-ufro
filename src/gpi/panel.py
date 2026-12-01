@@ -122,6 +122,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mut{color:var(--mut);font-size:13px}
 input,select{padding:9px 12px;border:1px solid var(--bd);border-radius:9px;background:#fff;color:var(--tx);font:inherit;min-width:0}
 input:focus,select:focus{outline:2px solid #009fe3;outline-offset:0;border-color:#009fe3}
+.cab-pag{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.cab-pag h1{margin-bottom:2px}
+.anio{margin:0 0 14px}.anio label{font-size:13px;color:var(--mut,#52606d)}.anio select{margin-left:6px}
+.desc-p{white-space:pre-line}.dh{font-size:12px;color:#52606d;display:block;margin-top:2px}
 .filtros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.filtros input[type=search]{flex:1;min-width:220px}
 form.en{display:inline}
 .aviso{padding:11px 16px;border-radius:10px;margin-bottom:18px;font-size:14.5px}.aviso.ok{background:#d1fadf;color:#05603a}.aviso.mal{background:#fee4e2;color:#b42318}
@@ -241,6 +244,16 @@ class Vista:
                 f'<title>Entrar · {e(self.titulo)}</title><style>{self.css}</style></head><body><div class="franja"></div>{cuerpo}</body></html>')
 
     # ------------------------------------------------------------ piezas
+    def _anios(self, d: dict, ruta: str) -> str:
+        """Selector de año: filtra la cartera por los años de seguimiento de cada proyecto."""
+        if not d.get("anios"):
+            return ""
+        ops = "".join(f'<option value="{a}" {"selected" if a == d.get("anio") else ""}>{a}</option>' for a in d["anios"])
+        return (f'<form class="anio" method="get" action="{self.url(ruta)}"><label>Año '
+                f'<select name="anio" onchange="this.form.submit()" aria-label="Filtrar por año">'
+                f'<option value="">Todos los años</option>{ops}</select></label>'
+                f'<noscript><button class="btn sec peq" type="submit">Ver</button></noscript></form>')
+
     def _barra(self, v, grande=False) -> str:
         if v is None:
             return '<span class="mut">—</span>'
@@ -305,7 +318,8 @@ class Vista:
                            f'<td class="acc"><a class="btn sec peq" href="{self.url("/informe/" + quote(p["identificador"]))}">Informe de cierre</a></td></tr>')
         bloque_r = ("".join(filas_r) and f'<div class="tabla"><table><thead><tr><th>Proyecto</th><th>Término</th><th class="n">Saldo</th><th>Hitos</th><th></th></tr></thead>'
                     f'<tbody>{"".join(filas_r)}</tbody></table></div>') or '<div class="vacio"><b>Nada por rendir</b>Ningún proyecto termina en los próximos días.</div>'
-        cuerpo = f"""<h1>Resumen de la cartera</h1><p class="sub">{fecha_larga(hoy)}</p>
+        anio = f' · año {d["anio"]}' if d.get("anio") else ""
+        cuerpo = f"""<div class="cab-pag"><div><h1>Resumen de la cartera</h1><p class="sub">{fecha_larga(hoy)}{anio}</p></div>{self._anios(d, "/")}</div>
 <div class="porque"><b>¿Para qué sirve?</b> Reúne los proyectos adjudicados del instituto y avisa por correo, con anticipación, cada informe
 y cada boleta de garantía que está por vencer, para que ningún plazo dependa de la memoria de una persona ni de una planilla.</div>
 <div class="kpis">{kp}</div>
@@ -325,7 +339,8 @@ y cada boleta de garantía que está por vencer, para que ningún plazo dependa 
             prox = (_chip(p["proximo"]["dias"]) + f' <span class="mut" style="display:inline">{e(p["proximo"]["tipo"])}</span>') if p["proximo"] else '<span class="mut">—</span>'
             filas.append(
                 f'<tr data-fuente="{e(p["fuente"])}" data-estado="{e(p["estado"] or "")}"><td><a href="{self._ficha(p)}"><b>{e(p["nombre"])}</b></a>'
-                f'<div class="mut">{e(p["identificador"].upper())} · {e(p["fuente"])} · {e(p["estado"] or "—")}</div></td>'
+                f'<div class="mut">{e(p["identificador"].upper())} · {e(p["fuente"])} · {e(p["estado"] or "—")}'
+                f'{" · " + ", ".join(str(a) for a in p.get("anios", [])) if p.get("anios") else ""}</div></td>'
                 f'<td><span class="chip {cl}">{sem}</span></td><td class="n">{pesos(p["presupuesto"], mon)}</td>'
                 f'<td class="n"><b>{pesos(p["saldo"], mon)}</b></td><td>{self._barra(p["porcentaje_saldo"])}</td><td class="n">{porc}</td>'
                 f'<td>{prox}</td><td class="acc"><a class="btn sec peq" href="{self._ficha(p)}">Ver ficha</a></td></tr>')
@@ -336,7 +351,8 @@ y cada boleta de garantía que está por vencer, para que ningún plazo dependa 
         estados = "".join(f'<option>{e(x["estado"])}</option>' for x in d["por_estado"])
         resumen = " · ".join(f'{e(x["estado"])}: <b>{x["proyectos"]}</b>' for x in d["por_estado"])
         total = pesos(t["presupuesto_adjudicado"], mon) if t["proyectos_con_presupuesto"] else "—"
-        cuerpo = f"""<h1>Proyectos</h1><p class="sub">{t["proyectos"]} proyectos · {resumen} · {total} adjudicados</p>
+        anio = f' del año {d["anio"]}' if d.get("anio") else ""
+        cuerpo = f"""<div class="cab-pag"><div><h1>Proyectos</h1><p class="sub">{t["proyectos"]} proyectos{anio} · {resumen} · {total} adjudicados</p></div>{self._anios(d, "/proyectos")}</div>
 <section><div class="filtros"><input type="search" id="q" placeholder="Buscar por nombre, código o responsable" aria-label="Buscar proyecto">
 <select id="ffuente" aria-label="Fuente"><option value="">Todas las fuentes</option>{fuentes}</select>
 <select id="festado" aria-label="Estado"><option value="">Todos los estados</option>{estados}</select></div>{tabla}</section>"""
@@ -360,6 +376,7 @@ y cada boleta de garantía que está por vencer, para que ningún plazo dependa 
                 punto = "rojo" if dias < 0 else "ambar" if dias <= d["totales"]["ventana_dias"] else ""
                 accion = self._boton_cumplido(h["id"], volver)
             items.append(f'<li><span class="punto {punto}"></span><div><b>{e(h["tipo"])}</b> · {_fecha(h["fecha"])}'
+                         + (f'<span class="dh">{e(h["descripcion"])}</span>' if h.get("descripcion") else "") +
                          f'<span class="mut">{e(h["estado"])} · {e(h["responsable"])}</span></div>'
                          f'<div>{accion} <a class="btn link" href="{e(h["url"])}" target="_blank" rel="noopener">Documentos</a></div></li>')
         linea = f'<ul class="linea">{"".join(items)}</ul>' if items else '<div class="vacio">El proyecto no tiene hitos registrados.</div>'
@@ -378,8 +395,10 @@ y cada boleta de garantía que está por vencer, para que ningún plazo dependa 
 <div class="monto"><span>Saldo disponible</span><b>{pesos(p["saldo"], mon)}</b></div></div>
 {self._barra(p["porcentaje_saldo"], True)}<p class="mut" style="margin:6px 0 0">{porc}</p></section>
 <section class="m"><h2>Datos del proyecto</h2><p>Registrados desde la planilla del instituto.</p><dl><dt>Investigador responsable</dt><dd>{e(p["responsable"] or "—")}</dd>
-<dt>Ejecutor</dt><dd>{e(p["ejecutor"] or "—")}</dd><dt>Término</dt><dd>{termino}</dd>
+<dt>Ejecutor</dt><dd>{e(p["ejecutor"] or "—")}</dd><dt>Inicio</dt><dd>{_fecha(p.get("inicio"))}</dd><dt>Término</dt><dd>{termino}</dd>
+<dt>Año</dt><dd>{", ".join(str(a) for a in p.get("anios", [])) or "—"}</dd>
 <dt>Hitos</dt><dd>{r["cumplidos"]} cumplidos de {r["total"]} · {r["pendientes"]} pendientes</dd></dl></section>
+{f'<section class="m"><h2>Descripción</h2><p class="desc-p">{e(p["descripcion"])}</p></section>' if p.get("descripcion") else ""}
 <section class="m"><h2>Hitos</h2><p>Ordenados por fecha. Los documentos de respaldo se adjuntan en OpenProject.</p>{linea}</section>
 <section class="m"><h2>Actualizar estado y saldo</h2><p>Cuando el ejecutor informe un nuevo saldo, o el proyecto cambie de etapa, regístralo aquí.
 Al pasar a Cierre, el proyecto deja de generar avisos.</p>
@@ -402,7 +421,8 @@ Al pasar a Cierre, el proyecto deja de generar avisos.</p>
         fuentes = "".join(
             f'<tr><td><b>{e(f["fuente"])}</b></td><td class="n">{f["proyectos"]}</td><td class="n">{pesos(f["presupuesto"], mon) if f["presupuesto"] else "—"}</td>'
             f'<td class="n">{pesos(f["saldo"], mon) if f["presupuesto"] else "—"}</td></tr>' for f in d["por_fuente"])
-        cuerpo = f"""<h1>Responsables y fuentes</h1><p class="sub">Cómo se reparte el trabajo pendiente y el presupuesto de la cartera.</p>
+        anio = f' Año {d["anio"]}.' if d.get("anio") else ""
+        cuerpo = f"""<div class="cab-pag"><div><h1>Responsables y fuentes</h1><p class="sub">Cómo se reparte el trabajo pendiente y el presupuesto de la cartera.{anio}</p></div>{self._anios(d, "/equipo")}</div>
 <div class="rej"><section><h2>Carga por responsable</h2><p>Hitos sin cumplir de cada persona; «por vencer» son los de los próximos {d["totales"]["ventana_dias"]} días.</p>
 <div class="tabla"><table><thead><tr><th>Responsable</th><th class="n">Proyectos</th><th class="n">Pendientes</th><th></th><th class="n">Por vencer</th><th class="n">Vencidos</th></tr></thead><tbody>{filas}</tbody></table></div></section>
 <section><h2>Por fuente de financiamiento</h2><p>Proyectos, presupuesto adjudicado y saldo disponible de cada fuente.</p>
@@ -487,12 +507,15 @@ class Datos:
     def op(self) -> OpenProject:
         return OpenProject(self.cfg.op_url, self.cfg.op_api_key)
 
-    def leer(self) -> dict:
+    def leer(self, anio: int | None = None) -> dict:
         with self._lock:
-            if self._d is None or time.time() - self._t > self.vigencia:
-                self._d = calcular(self.op(), self.cfg)
+            if not isinstance(self._d, dict) or "_por_anio" not in self._d or time.time() - self._t > self.vigencia:
+                self._d = {"_por_anio": {}}
                 self._t = time.time()
-            return self._d
+            cache = self._d["_por_anio"]
+            if anio not in cache:
+                cache[anio] = calcular(self.op(), self.cfg, anio=anio)
+            return cache[anio]
 
     def invalidar(self) -> None:
         with self._lock:
@@ -596,6 +619,19 @@ def crear_manejador(cfg: Config, datos: Datos):
                     return v
             return ""
 
+        def _anio(self, q: dict) -> tuple[int | None, dict]:
+            """Año elegido en el selector (?anio=); se recuerda en una cookie para las demás páginas."""
+            if "anio" in q:
+                v = q["anio"][0].strip()
+                anio = int(v) if v.isdigit() and len(v) == 4 else None
+                cookie = f"gpi_anio={anio or ''}; Path={B or '/'}; SameSite=Lax; Max-Age={60 * 60 * 24 * 180}"
+                return anio, {"Set-Cookie": cookie}
+            for trozo in (self.headers.get("Cookie") or "").split(";"):
+                k, _, v = trozo.strip().partition("=")
+                if k == "gpi_anio" and v.isdigit() and len(v) == 4:
+                    return int(v), {}
+            return None, {}
+
         def _autorizado(self) -> bool:
             login = sesion.usuario(self._cookie())
             vista.usuario_actual = login or ""
@@ -617,8 +653,9 @@ def crear_manejador(cfg: Config, datos: Datos):
                 return self._ir("/login")
             if ruta == "/ayuda":
                 return self._html(vista.ayuda())
+            anio, galleta = self._anio(q)
             try:
-                d, error = datos.leer(), None
+                d, error = datos.leer(anio), None
             except (ErrorOpenProject, OSError) as ex:
                 d, error = None, str(ex)
             if ruta == "/datos.json":
@@ -627,11 +664,11 @@ def crear_manejador(cfg: Config, datos: Datos):
             if d is None:
                 return self._html(vista.error(error or ""), 503)
             if ruta == "/":
-                return self._html(vista.inicio(d, mensaje))
+                return self._enviar(200, "text/html; charset=utf-8", vista.inicio(d, mensaje).encode(), galleta)
             if ruta == "/proyectos":
-                return self._html(vista.proyectos(d, mensaje))
+                return self._enviar(200, "text/html; charset=utf-8", vista.proyectos(d, mensaje).encode(), galleta)
             if ruta == "/equipo":
-                return self._html(vista.equipo(d, mensaje))
+                return self._enviar(200, "text/html; charset=utf-8", vista.equipo(d, mensaje).encode(), galleta)
             if ruta == "/correos":
                 return self._html(vista.correos(d, mensaje))
             if ruta == "/calendario.ics":

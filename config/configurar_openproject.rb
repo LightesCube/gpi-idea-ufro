@@ -3,16 +3,19 @@
 # Es idempotente: puede ejecutarse las veces que se quiera. Cada paso informa GPI_OK o GPI_FALLO
 # y un fallo no detiene los demás (GPI funciona en modo básico aunque falten tipos o atributos).
 
-TIPOS = ['Informe de avance', 'Informe final', 'Boleta de garantía'].freeze
+TIPOS = ['Informe de avance', 'Informe final', 'Boleta de garantía', 'Postulación', 'Notificación de resultados',
+         'Inicio de ejecución', 'Término de ejecución', 'Actividad del proyecto'].freeze
 ATRIBUTOS = [
   ['Fuente de financiamiento', 'list', %w[ANID CORFO Interno Otra]],
-  ['Estado del proyecto', 'list', ['Adjudicado', 'Firma de convenio y resolución', 'En proceso', 'Cierre']],
+  ['Estado del proyecto', 'list', ['En preparación', 'Postulado', 'Adjudicado', 'Firma de convenio y resolución', 'En proceso',
+                                   'Cierre', 'Terminado', 'No adjudicado', 'No postulado', 'No ejecutado']],
   ['Investigador responsable', 'string', nil],
   ['Ejecutor', 'string', nil],
   ['Fecha de inicio', 'date', nil],
   ['Fecha de término', 'date', nil],
   ['Presupuesto adjudicado', 'int', nil],
-  ['Saldo disponible', 'int', nil]
+  ['Saldo disponible', 'int', nil],
+  ['Año', 'string', nil]
 ].freeze
 
 def paso(nombre)
@@ -178,6 +181,15 @@ paso('atributos de proyecto') do
       campo.custom_field_section_id = seccion.id if seccion && campo.respond_to?(:custom_field_section_id=)
       campo.possible_values = opciones if opciones
       campo.save!
+    end
+    # Lista existente: se agregan las opciones nuevas sin tocar las que ya tienen valores asignados
+    if opciones && campo.respond_to?(:custom_options)
+      actuales = campo.custom_options.map(&:value)
+      faltan = opciones - actuales
+      unless faltan.empty?
+        pos = campo.custom_options.maximum(:position) || 0
+        faltan.each_with_index { |v, i| campo.custom_options.create!(value: v, position: pos + i + 1) }
+      end
     end
     # Activo en todos los proyectos, también en los que se creen después a mano en OpenProject
     if campo.respond_to?(:is_for_all=) && !campo.is_for_all

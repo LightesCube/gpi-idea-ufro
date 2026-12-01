@@ -190,6 +190,11 @@ class OpenProject:
         elementos = self.get("/api/v3/users", filters=f).get("_embedded", {}).get("elements", [])
         return next((u for u in elementos if u.get("login", "").lower() == login.lower()), None)
 
+    def usuarios(self) -> list[dict[str, Any]]:
+        if "usuarios" not in self._cache:
+            self._cache["usuarios"] = list(self.paginar("/api/v3/users"))
+        return self._cache["usuarios"]
+
     def crear_usuario(self, cuerpo: dict) -> dict[str, Any]:
         return self.post("/api/v3/users", cuerpo)
 

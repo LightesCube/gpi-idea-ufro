@@ -7,6 +7,7 @@ financiera que exige la entidad financiadora: entrega el respaldo de seguimiento
 from __future__ import annotations
 
 import html
+import re
 from datetime import date
 
 from .cliente import OpenProject
@@ -36,12 +37,47 @@ def datos_informe(op: OpenProject, cfg: Config, identificador: str, hoy: date | 
             estado = f"Vencido hace {-h.dias(hoy)} día(s)" if h.dias(hoy) < 0 else f"Pendiente (faltan {h.dias(hoy)} día(s))"
         filas.append({"id": h.id, "tipo": h.tipo, "fecha": h.fecha.isoformat(), "responsable": h.responsable, "cerrado": h.cerrado,
                       "cumplido_el": h.cumplido_el.isoformat() if h.cumplido_el else None, "desfase": desfase,
-                      "estado": estado, "url": h.url})
+                      "estado": estado, "url": h.url, "descripcion": h.descripcion})
     cumplidos = [f for f in filas if f["cerrado"]]
     con_fecha = [f for f in cumplidos if f["desfase"] is not None]
     return {"hoy": hoy.isoformat(), "proyecto": proyecto, "hitos": filas,
             "resumen": {"total": len(filas), "cumplidos": len(cumplidos), "pendientes": len(filas) - len(cumplidos),
                         "a_tiempo": sum(f["desfase"] <= 0 for f in con_fecha), "con_fecha": len(con_fecha)}}
+
+
+def _resumen(p: dict, d: dict, mon: str) -> str:
+    """Resumen de lo realizado: la descripción del proyecto, un párrafo con sus cifras y la lista de hitos
+    cumplidos y pendientes con su descripción."""
+    r = d["resumen"]
+    periodo = ""
+    if p.get("inicio") and p.get("termino"):
+        periodo = f", con ejecución entre el {_f(p['inicio'])} y el {_f(p['termino'])}"
+    elif p.get("termino"):
+        periodo = f", con término el {_f(p['termino'])}"
+    frase = (f"El proyecto, financiado por {e(p['fuente'])}{periodo}, se encuentra en estado «{e(p['estado'] or 'sin estado')}» "
+             f"y registra {r['total']} hito(s): {r['cumplidos']} cumplido(s) y {r['pendientes']} pendiente(s).")
+    if p.get("presupuesto") is not None:
+        frase += f" Su presupuesto adjudicado es de {pesos(p['presupuesto'], mon)}"
+        frase += (f" y el saldo disponible informado es de {pesos(p['saldo'], mon)}." if p.get("saldo") is not None else ".")
+    partes = []
+    if p.get("descripcion"):
+        def linea(x: str) -> str:
+            m = re.match(r"^([A-ZÁÉÍÓÚÑ][^:]{2,40}):\s+(.+)$", x)       # «Instrumento: …» → clave en negrita
+            return f"<p><b>{e(m.group(1))}:</b> {e(m.group(2))}</p>" if m else f"<p>{e(x)}</p>"
+        texto = "".join(linea(x.strip()) for x in p["descripcion"].split("\n") if x.strip())
+        partes.append(f'<div class="desc">{texto}</div>')
+    partes.append(f"<p>{frase}</p>")
+
+    def item(h, fecha):
+        detalle = f' — {e(h["descripcion"])}' if h.get("descripcion") else ""
+        return f'<li><b>{e(h["tipo"])}</b> ({fecha}){detalle}</li>'
+    hechos = [item(h, _f(h["cumplido_el"] or h["fecha"])) for h in d["hitos"] if h["cerrado"]]
+    faltan = [item(h, _f(h["fecha"])) for h in d["hitos"] if not h["cerrado"]]
+    if hechos:
+        partes.append(f'<h3>Lo realizado</h3><ul>{"".join(hechos)}</ul>')
+    if faltan:
+        partes.append(f'<h3>Lo pendiente</h3><ul>{"".join(faltan)}</ul>')
+    return "".join(partes)
 
 
 def _f(iso) -> str:
@@ -56,7 +92,8 @@ def html_informe(cfg: Config, d: dict, con_logo: bool = True, logo_src: str = "/
     inst = cfg.panel.get("institucion", "iDEA UFRO")
     logo = f'<img src="{e(logo_src)}" alt="{e(inst)}" style="height:70px">' if con_logo else f"<b>{e(inst)}</b>"
     filas = "".join(
-        f'<tr><td>{e(h["tipo"])}</td><td>{_f(h["fecha"])}</td><td>{_f(h["cumplido_el"])}</td><td>{e(h["responsable"])}</td><td>{e(h["estado"])}</td></tr>'
+        f'<tr><td><b>{e(h["tipo"])}</b>' + (f'<div class="dh">{e(h["descripcion"])}</div>' if h.get("descripcion") else "") +
+        f'</td><td>{_f(h["fecha"])}</td><td>{_f(h["cumplido_el"])}</td><td>{e(h["responsable"])}</td><td>{e(h["estado"])}</td></tr>'
         for h in d["hitos"]) or '<tr><td colspan="5">El proyecto no tiene hitos registrados.</td></tr>'
     pendientes = [h for h in d["hitos"] if not h["cerrado"]]
     aviso = (f'<p class="alerta"><b>Atención:</b> quedan {len(pendientes)} hito(s) sin cumplir. Conviene cerrarlos antes de presentar la rendición.</p>'
@@ -75,6 +112,7 @@ th{{font-size:12px;text-transform:uppercase;color:#52606d}}.kv td:first-child{{w
 .caja span{{font-size:12px;color:#52606d;text-transform:uppercase}}.alerta{{background:#fff4e5;border-left:4px solid #f08c00;padding:10px 14px}}
 .ok{{background:#e6f6ec;border-left:4px solid #2f9e44;padding:10px 14px}}.firmas{{display:flex;gap:28px;margin-top:64px}}
 .firmas div{{flex:1;border-top:1px solid #1f2933;padding-top:6px;text-align:center;font-size:13px}}.nota{{font-size:12px;color:#52606d;margin-top:28px}}
+.dh{{font-size:12px;color:#52606d;margin-top:2px}}.desc p{{margin:0 0 6px}}h3{{font-size:13px;margin:14px 0 4px}}ul{{margin:0;padding-left:20px}}li{{margin:2px 0}}
 .btn{{background:#1f2933;color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer}}.barra{{max-width:820px;margin:18px auto 0;display:flex;gap:10px;justify-content:flex-end}}
 .barra a{{align-self:center;color:#1f2933}}@media print{{body{{background:#fff}}.hoja{{box-shadow:none;margin:0;padding:0;max-width:none}}.barra{{display:none}}}}
 </style></head><body>
@@ -84,7 +122,9 @@ th{{font-size:12px;text-transform:uppercase;color:#52606d}}.kv td:first-child{{w
 <h1>{e(p["nombre"])}</h1><p class="sub">Código {e(p["identificador"].upper())} · Fuente de financiamiento: {e(p["fuente"])}</p>
 <h2>Datos del proyecto</h2>
 <table class="kv"><tr><td>Estado</td><td>{e(p["estado"] or "—")}</td></tr><tr><td>Investigador responsable</td><td>{e(p["responsable"] or "—")}</td></tr>
-<tr><td>Ejecutor</td><td>{e(p["ejecutor"] or "—")}</td></tr><tr><td>Fecha de término</td><td>{_f(p["termino"])}</td></tr></table>
+<tr><td>Ejecutor</td><td>{e(p["ejecutor"] or "—")}</td></tr><tr><td>Fecha de inicio</td><td>{_f(p.get("inicio"))}</td></tr>
+<tr><td>Fecha de término</td><td>{_f(p["termino"])}</td></tr><tr><td>Año</td><td>{", ".join(str(a) for a in p.get("anios", [])) or "—"}</td></tr></table>
+<h2>Resumen del proyecto</h2>{_resumen(p, d, mon)}
 <h2>Presupuesto</h2>
 <div class="caja"><div><span>Presupuesto adjudicado</span><b>{pesos(p["presupuesto"], mon)}</b></div>
 <div><span>Ejecutado (adjudicado menos saldo)</span><b>{pesos(p["ejecutado"], mon)}</b></div>

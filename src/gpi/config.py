@@ -43,6 +43,8 @@ class Config:
         self.repetir_vencidos: int = max(1, int(av.get("repetir_vencidos_dias", 7)))
         # Escalamiento: desde este número de días (y en los vencidos) el aviso va con copia a la coordinación.
         self.escalar_desde: int = int(av.get("escalar_a_coordinacion_desde_dias", 3))
+        # Los hitos vencidos hace más de estos días dejan de generar correos (siguen visibles en el panel).
+        self.max_dias_vencido: int = int(av.get("max_dias_vencido", 30))
         self.dias_por_rendir: int = int(datos.get("informe_rendicion", {}).get("dias_antes_del_termino", 30))
         self.estados_proyecto: list[str] = datos.get("estados_proyecto", ["Adjudicado", "Firma de convenio y resolución", "En proceso", "Cierre"])
         self.estado_defecto: str = datos.get("estado_proyecto_por_defecto", "En proceso")
@@ -119,7 +121,9 @@ class Config:
     def estado_canonico(self, texto: str) -> str | None:
         alias = {norm(e): e for e in self.estados_proyecto}
         alias.update({"firma": "Firma de convenio y resolución", "firma de convenio": "Firma de convenio y resolución",
-                      "en ejecucion": "En proceso", "ejecucion": "En proceso", "cerrado": "Cierre"})
+                      "en ejecucion": "En proceso", "ejecucion": "En proceso", "cerrado": "Cierre",
+                      "en diseno": "En preparación", "en preparacion": "En preparación", "terminado": "Terminado",
+                      "perdido": "No adjudicado"})
         e = alias.get(norm(texto))
         return e if e in self.estados_proyecto else None
 

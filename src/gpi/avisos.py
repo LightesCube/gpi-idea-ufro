@@ -113,7 +113,8 @@ def html_aviso(cfg: Config, h: HitoVivo, dias: int) -> str:
     marca = f"{cfg.panel.get('titulo', 'Gestor de Proyectos')} {cfg.panel.get('institucion', 'iDEA UFRO')}"
     filas = "".join(f'<tr><td style="padding:6px 12px 6px 0;color:#667085">{e(k)}</td><td style="padding:6px 0"><b>{e(v)}</b></td></tr>'
                     for k, v in (("Hito", h.tipo), ("Proyecto", h.proyecto), ("Fuente", h.fuente),
-                                 ("Fecha comprometida", f"{h.fecha:%d-%m-%Y}"), ("Responsable", h.responsable)))
+                                 ("Fecha comprometida", f"{h.fecha:%d-%m-%Y}"), ("Responsable", h.responsable),
+                                 *((("Descripción", h.descripcion),) if h.descripcion else ())))
     return f"""<!DOCTYPE html><html lang="es"><body style="margin:0;background:#f2f4f7;font-family:Arial,Helvetica,sans-serif;color:#101828">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:10px;overflow:hidden">
@@ -151,6 +152,8 @@ def avisar(op: OpenProject, cfg: Config, hoy: date | None = None, enviar=None, r
             clase, clave = "previo", f"{h.id}|previo|{h.fecha.isoformat()}|{escalon}"
             asunto = f"[GPI] {h.tipo} de «{h.proyecto}» {_cuando(dias)}"
         elif dias < 0:
+            if -dias > cfg.max_dias_vencido:      # vencido hace mucho (p. ej., historia cargada desde la planilla): sin correo
+                continue
             periodo = (-dias - 1) // cfg.repetir_vencidos
             clase, clave = "vencido", f"{h.id}|vencido|{h.fecha.isoformat()}|{periodo}"
             asunto = f"[GPI] VENCIDO: {h.tipo} de «{h.proyecto}» {_cuando(dias)}"
@@ -167,6 +170,7 @@ def avisar(op: OpenProject, cfg: Config, hoy: date | None = None, enviar=None, r
         if escalado and clase == "previo":
             asunto = asunto.replace("[GPI]", "[GPI] URGENTE:")
         cuerpo = (f"Hito: {h.tipo}\nProyecto: {h.proyecto} (fuente {h.fuente})\n"
+                  + (f"Descripción: {h.descripcion}\n" if h.descripcion else "") +
                   f"Fecha comprometida: {h.fecha:%d-%m-%Y} — {_cuando(dias)}\nResponsable: {h.responsable}\n\n"
                   f"Abrir el hito: {h.url}\nPanel de la cartera: {cfg.panel_url}\n\n"
                   "Cuando esté cumplido, cambie su estado a Cerrado y adjunte el respaldo.\n"

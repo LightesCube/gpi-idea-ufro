@@ -25,9 +25,13 @@ def _dias(iso, hoy: date) -> int | None:
         return None
 
 
-def calcular(op: OpenProject, cfg: Config, hoy: date | None = None) -> dict:
+def calcular(op: OpenProject, cfg: Config, hoy: date | None = None, anio: int | None = None) -> dict:
+    """Indicadores de la cartera. Con anio, solo los proyectos cuyo seguimiento incluye ese año."""
     hoy = hoy or date.today()
     cartera = proyectos_gpi(op, cfg)
+    anios = sorted({a for p in cartera.values() for a in p.get("anios", [])}, reverse=True)
+    if anio:
+        cartera = {h: p for h, p in cartera.items() if anio in p.get("anios", [])}
     abiertos = hitos(op, cfg, cartera=cartera)
     tope = max(cfg.escalones) if cfg.escalones else 15
 
@@ -37,7 +41,8 @@ def calcular(op: OpenProject, cfg: Config, hoy: date | None = None) -> dict:
         por_proyecto[href] = {
             "id": p["id"], "nombre": p["nombre"], "identificador": p["identificador"], "fuente": p["fuente"],
             "estado": p["estado"], "cerrado": p["cerrado"], "responsable": p["responsable"], "ejecutor": p["ejecutor"],
-            "termino": p["termino"], "presupuesto": presupuesto, "saldo": saldo,
+            "termino": p["termino"], "inicio": p.get("inicio"), "anios": p.get("anios", []),
+            "descripcion": p.get("descripcion", ""), "presupuesto": presupuesto, "saldo": saldo,
             "porcentaje_saldo": round(100 * saldo / presupuesto, 1) if saldo is not None and presupuesto else None,
             "ejecutado": presupuesto - saldo if saldo is not None and presupuesto is not None else None,
             "dias_al_termino": _dias(p["termino"], hoy),
@@ -76,6 +81,7 @@ def calcular(op: OpenProject, cfg: Config, hoy: date | None = None) -> dict:
 
     return {
         "generado": datetime.now().isoformat(timespec="seconds"), "hoy": hoy.isoformat(), "escalones": cfg.escalones,
+        "anio": anio, "anios": anios,
         "totales": {
             "proyectos": len(por_proyecto), "proyectos_vigentes": sum(not p["cerrado"] for p in por_proyecto.values()),
             "hitos_pendientes": len(lista_hitos), "hitos_vencidos": sum(h["dias"] < 0 for h in lista_hitos),

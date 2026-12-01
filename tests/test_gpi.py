@@ -20,7 +20,7 @@ from tests import simulador_openproject as sim
 HOY = date(2026, 11, 16)
 ENC = ["codigo_proyecto", "nombre_proyecto", "fuente", "responsable", "ejecutor", "fecha_inicio", "fecha_termino",
        "tipo_hito", "fecha_hito", "responsable_hito", "estado", "fecha_cumplimiento",
-       "estado_proyecto", "presupuesto_adjudicado", "saldo_disponible"]
+       "estado_proyecto", "presupuesto_adjudicado", "saldo_disponible", "anio", "descripcion_proyecto", "descripcion_hito"]
 
 
 def fila(**cambios):
@@ -43,7 +43,10 @@ def escribir(tmp_path: Path, filas: list[dict], nombre="p.csv") -> Path:
 def cfg(tmp_path, monkeypatch):
     # la lista de correos adicionales se aísla en cada prueba
     monkeypatch.setattr(Config, "ruta_destinatarios", property(lambda self: tmp_path / "destinatarios.json"))
-    return Config()
+    c = Config()
+    # las pruebas usan responsables anonimizados con cuenta creada por GPI (Mailpit recibe cualquier dirección)
+    c.usuarios = {**c.usuarios, "crear_si_no_existen": True}
+    return c
 
 
 @pytest.fixture
@@ -74,7 +77,7 @@ def test_planilla_valida(tmp_path, cfg):
     ({"fecha_hito": "2026-13-45"}, "fecha_hito"),
     ({"tipo_hito": "Asamblea"}, "tipo_hito"),
     ({"fuente": "Banco"}, "fuente"),
-    ({"responsable_hito": ""}, "responsable_hito"),
+    ({"tipo_hito": ""}, "tipo_hito"),
     ({"fecha_termino": "2025-01-01"}, "fecha_termino"),
     ({"estado": "Quizás"}, "estado"),
     ({"fecha_cumplimiento": "2026-12-01"}, "fecha_cumplimiento"),
@@ -99,7 +102,7 @@ def test_columna_faltante(tmp_path, cfg):
     ruta = tmp_path / "x.csv"
     ruta.write_text("codigo_proyecto,nombre_proyecto\nA,B\n", encoding="utf-8")
     res = planilla.validar(ruta, cfg)
-    assert not res.valida and any(p.campo == "tipo_hito" for p in res.errores)
+    assert not res.valida and any(p.campo == "fuente" for p in res.errores)
 
 
 def test_planilla_con_errores_no_escribe_nada(tmp_path, cfg, entorno):
@@ -414,6 +417,10 @@ def test_panel_por_http_ficha_e_informe(tmp_path, cfg, entorno, monkeypatch):
                             ("/proyecto/fondef-0001", "Actualizar estado y saldo"), ("/informe/fondef-0001", "Informe de cierre del proyecto")):
             assert texto in urllib.request.urlopen(base + ruta).read().decode(), ruta
         assert json.load(urllib.request.urlopen(base + "/datos.json"))["totales"]["proyectos"] == 2
+        r = urllib.request.urlopen(base + "/proyectos?anio=2026")          # ningún proyecto de la muestra es de 2026
+        assert "gpi_anio=2026" in r.headers.get("Set-Cookie", "") and "proyectos del año 2026" in r.read().decode()
+        r = urllib.request.urlopen(base + "/proyectos?anio=")               # «Todos los años» borra el filtro
+        assert "Ver ficha" in r.read().decode()
         assert urllib.request.urlopen(base + "/salud").read() == b"ok"
         urllib.request.urlopen(base + "/destinatarios", data=urllib.parse.urlencode({"correo": "ana@instituto.example"}).encode())
         assert cfg.destinatarios() == ["ana@instituto.example"]
@@ -565,3 +572,59 @@ def test_cartera_incluye_proyectos_creados_en_openproject():
             ]
     cartera = proyectos_gpi(Op())
     assert {v["nombre"]: v["fuente"] for v in cartera.values()} == {"Fondef": "ANID", "Onu Mujeres": "Otra"}
+
+
+def test_planilla_proyecto_sin_hitos_y_con_descripciones(tmp_path, cfg):
+    filas = [fila(tipo_hito="", fecha_hito="", responsable_hito="", responsable="", ejecutor="", fecha_inicio="",
+                  fecha_termino="", estado="", estado_proyecto="No adjudicado", anio="2025", presupuesto_adjudicado="",
+                  saldo_disponible="", descripcion_proyecto="Postulación a FOVI 2025.")]
+    res = planilla.validar(escribir(tmp_path, filas), cfg)
+    assert res.valida, res.errores
+    p = res.proyectos[0]
+    assert p.hitos == [] and p.anio == "2025" and p.fecha_inicio is None and p.descripcion.startswith("Postulación")
+    assert cfg.proyecto_cerrado(p.estado)
+    con = planilla.validar(escribir(tmp_path, [fila(responsable_hito="", descripcion_hito="Entregar el informe técnico")]), cfg)
+    assert con.valida and con.proyectos[0].hitos[0].descripcion == "Entregar el informe técnico"
+    mal = planilla.validar(escribir(tmp_path, [fila(anio="dos mil")]), cfg)
+    assert any(x.campo == "anio" for x in mal.errores)
+
+
+def test_filtro_por_anio_descripciones_e_informe(tmp_path, cfg, entorno):
+    from gpi import informe
+    from gpi.indicadores import calcular
+    op, _ = entorno
+    filas = [
+        fila(codigo_proyecto="FOVI-2025", nombre_proyecto="Vinculación internacional", anio="2024, 2025",
+             descripcion_proyecto="Seminario internacional con universidades socias.", tipo_hito="Informe final",
+             fecha_hito="2026-11-25", responsable_hito="", descripcion_hito="Informe técnico final ante ANID"),
+        fila(codigo_proyecto="FOVI-2025", nombre_proyecto="Vinculación internacional", anio="2024, 2025",
+             descripcion_proyecto="Seminario internacional con universidades socias.", tipo_hito="Postulación",
+             fecha_hito="2024-06-06", responsable_hito="", estado="Cumplido", fecha_cumplimiento="2024-06-06",
+             descripcion_hito="Postulación enviada"),
+        fila(codigo_proyecto="CURSO-2026", nombre_proyecto="Curso de intangibles", anio="2026", tipo_hito="", fecha_hito="",
+             responsable_hito="", fecha_inicio="", fecha_termino="", estado_proyecto="En preparación",
+             presupuesto_adjudicado="", saldo_disponible=""),
+    ]
+    res = planilla.validar(escribir(tmp_path, filas), cfg)
+    assert res.valida, res.errores
+    Cargador(op, cfg).cargar(res, progreso=lambda *_: None)
+    todos = calcular(op, cfg, HOY)
+    assert todos["anios"] == [2026, 2025, 2024] and todos["totales"]["proyectos"] == 2
+    solo = calcular(op, cfg, HOY, anio=2026)
+    assert [p["nombre"] for p in solo["proyectos"]] == ["Curso de intangibles"] and solo["anio"] == 2026
+    assert [p["nombre"] for p in calcular(op, cfg, HOY, anio=2024)["proyectos"]] == ["Vinculación internacional"]
+    d = informe.datos_informe(op, cfg, "FOVI-2025", HOY)
+    assert d["proyecto"]["descripcion"].startswith("Seminario internacional")
+    assert {h["descripcion"] for h in d["hitos"]} == {"Informe técnico final ante ANID", "Postulación enviada"}
+    pagina = informe.html_informe(cfg, d)
+    assert "Resumen del proyecto" in pagina and "Lo realizado" in pagina and "Postulación enviada" in pagina
+    assert "Informe técnico final ante ANID" in pagina and "Lo pendiente" in pagina
+
+
+def test_vencidos_antiguos_no_generan_correo(tmp_path, cfg, entorno):
+    op, _ = entorno
+    filas = [fila(tipo_hito="Informe de avance", fecha_hito="2026-06-01"),        # vencido hace más de 30 días
+             fila(tipo_hito="Informe final", fecha_hito="2026-11-10")]            # vencido hace 6 días
+    Cargador(op, cfg).cargar(planilla.validar(escribir(tmp_path, filas), cfg), progreso=lambda *_: None)
+    hechos = avisos.avisar(op, cfg, hoy=HOY, enviar=Buzon(), registro=avisos.Registro(tmp_path / "r.csv"))
+    assert [f["fecha_hito"] for f in hechos] == ["2026-11-10"]
