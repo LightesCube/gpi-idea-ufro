@@ -46,6 +46,8 @@ def cfg(tmp_path, monkeypatch):
     c = Config()
     # las pruebas usan responsables anonimizados con cuenta creada por GPI (Mailpit recibe cualquier dirección)
     c.usuarios = {**c.usuarios, "crear_si_no_existen": True}
+    # las pruebas no dependen del .env del equipo donde corren (en el servidor, la coordinación es un correo real)
+    c.coordinacion, c.destino_avisos = ["coordinacion@gpi.local"], []
     return c
 
 
