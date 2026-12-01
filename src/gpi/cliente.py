@@ -208,8 +208,10 @@ class OpenProject:
         return {m["_links"]["principal"]["href"] for m in self.paginar("/api/v3/memberships", filters=f)}
 
     def agregar_miembro(self, href_proyecto: str, href_usuario: str, href_rol: str) -> dict[str, Any]:
+        # sendNotification=false: agregar a alguien a decenas de proyectos en una carga no debe mandarle un correo por cada uno
         return self.post("/api/v3/memberships", {"_links": {
-            "project": {"href": href_proyecto}, "principal": {"href": href_usuario}, "roles": [{"href": href_rol}]}})
+            "project": {"href": href_proyecto}, "principal": {"href": href_usuario}, "roles": [{"href": href_rol}]},
+            "_meta": {"sendNotification": False}})
 
     # ---------------------------------------------------- paquetes de trabajo
     def paquetes(self, id_proyecto: int | None = None, filtros: str | None = None) -> list[dict[str, Any]]:
