@@ -2,8 +2,8 @@
 
 - `plantilla.csv`: formato de la planilla de carga (SRS, sección 3.1.3). Una fila por hito.
 - `muestra_sintetica.csv`: 20 proyectos ficticios generados con `scripts/generar_muestra.py`.
-- Las planillas reales se dejan aquí **solo anonimizadas** (INV-07, EJE-02…). La tabla de
-  correspondencia con nombres reales queda en poder de la coordinación, fuera del repositorio (OR-01).
+- Las planillas reales del instituto **no se versionan**: quedan solo en el servidor institucional (OR-01). La muestra
+  sintética usa identificadores ficticios para las personas (INV-07, EJE-02…).
 
 Campos: codigo_proyecto, nombre_proyecto, fuente (ANID, CORFO, Interno, Otra), responsable, ejecutor,
 fecha_inicio, fecha_termino, tipo_hito (Informe de avance, Informe final, Boleta de garantía),

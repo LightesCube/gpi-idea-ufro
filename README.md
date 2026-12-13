@@ -16,12 +16,14 @@ rendición.
 
 | Documento | Archivo | Para qué sirve |
 |---|---|---|
-| Informe de titulación (Entrega 3, v13) | [PDF](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v13.pdf) · [Word](docs/informe/Informe_Final_Titulacion_Diego_Marillan_v13.docx) | Problema, metodología, resultados y discusión. El Anexo C reúne las vistas del panel |
-| Especificación de requisitos (SRS), Revisión 4.0 | [PDF](docs/srs/SRS_GPI_Rev4.0.pdf) · [Word](docs/srs/SRS_GPI_Rev4.0.docx) | Requisitos RF-01 a RF-13 y RNF-01 a RNF-08, casos de uso, pruebas P-01 a P-13 y acuerdos |
+| Informe de titulación | [docs/informe/](docs/informe/) | Problema, metodología, resultados y discusión. La versión final se agrega al entregarla (etiqueta `entrega-final`) |
+| Especificación de requisitos (SRS), Revisión 4.1 | [PDF](docs/srs/SRS_GPI_Rev4.1.pdf) · [Word](docs/srs/SRS_GPI_Rev4.1.docx) | Requisitos RF-01 a RF-13 y RNF-01 a RNF-08, casos de uso, pruebas P-01 a P-13 y acuerdos |
 | Documento de arquitectura, Revisión 2.0 | [PDF](docs/arquitectura/Arquitectura_GPI_Rev2.0.pdf) · [Word](docs/arquitectura/Arquitectura_GPI_Rev2.0.docx) | Vistas 4+1, componentes C-01 a C-06, decisiones DA-01 a DA-09, calidad y riesgos |
 | Vistas del panel | [docs/diseno/](docs/diseno/) · [Figma](https://www.figma.com/design/IvQJZd5PbabKcGR444IFOz) | Las nueve pantallas, el mapa de navegación, el ciclo de un hito y la escalera de avisos |
-| Diagramas | [docs/arquitectura/diagramas/](docs/arquitectura/diagramas/) · [docs/diagramas/srs/](docs/diagramas/srs/) | Fuentes editables (.dot, .mmd) y exportaciones (.png, .svg) |
-| Código y pruebas | [src/gpi/](src/gpi/) · [tests/](tests/) | Unas 2.400 líneas de Python y 38 pruebas automáticas |
+| Manual de uso | [PDF](docs/manual/Manual_de_uso_GPI.pdf) · [Word](docs/manual/Manual_de_uso_GPI.docx) | Paso a paso del panel y de OpenProject, con capturas de la muestra sintética |
+| Diagramas | [docs/arquitectura/diagramas/](docs/arquitectura/diagramas/) · [docs/diagramas/srs/](docs/diagramas/srs/) · [docs/diagramas/proceso_actual/](docs/diagramas/proceso_actual/) | Fuentes editables (.dot, .mmd) y exportaciones (.png, .svg), incluido el modelo BPMN del proceso actual |
+| Evaluación | [docs/externos/](docs/externos/) | Formato de consentimiento informado y formularios de la tarea cronometrada, los avisos y el SUS |
+| Código y pruebas | [src/gpi/](src/gpi/) · [tests/](tests/) | Unas 3.100 líneas de Python y 46 pruebas automáticas |
 
 Los PDF se generaron a partir de los archivos Word. La numeración de páginas del índice puede variar unos números
 según el programa con que se abran.
@@ -118,8 +120,8 @@ El formato de la planilla, con una fila por hito, está en [`datos/LEEME.md`](da
 - Cada persona entra al panel con su usuario y clave, los mismos de OpenProject (`./gpi usuario`). El panel guarda
   solo una derivación de la clave (PBKDF2 con sal), en `datos/usuarios.json`, que no se versiona, y firma la sesión. Los cambios que hace (marcar un hito como cumplido, reabrirlo y actualizar
   el estado o el saldo) se guardan en OpenProject y quedan en su historial.
-- Las personas se cargan con identificadores anonimizados. La tabla de correspondencia queda en poder de la
-  coordinación (Ley 19.628).
+- Las planillas reales, el registro de avisos y los correos de los destinatarios contienen datos personales y no se
+  versionan (Ley 19.628). El repositorio solo tiene la muestra sintética.
 
 ## Despliegue de evaluación y servidor definitivo
 
@@ -130,7 +132,7 @@ Durante la evaluación (diciembre de 2026) el prototipo corre en un servidor vir
 Ese servidor se eliminará al término del segundo semestre de 2026, así que sus respaldos se descargan periódicamente a
 un equipo externo. La instalación definitiva es un computador del instituto: se instala igual, se restaura el último
 respaldo con `./gpi restaurar` y se programa el respaldo diario en un disco independiente. El detalle está en la
-sección 7 del documento de arquitectura y en la sección 4.5.1 del informe.
+sección 7 del documento de arquitectura y en la sección 3.6.5 del informe.
 
 ## Autor
 

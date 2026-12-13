@@ -7,7 +7,7 @@ infra/openproject/backups/
 __pycache__/
 .pytest_cache/
 .DS_Store
-# Planillas reales: solo se versionan anonimizadas y con autorización (OR-01, OR-02)
+# Planillas reales del instituto: no se versionan (OR-01)
 datos/*.csv
 !datos/plantilla.csv
 !datos/muestra_sintetica.csv

@@ -1,4 +1,4 @@
-# Diagramas de la SRS (Revisión 4.0) y del informe de titulación
+# Diagramas de la SRS (Revisión 4.1) y del informe de titulación
 
 | Figura | Archivo fuente | Exportaciones | Herramienta |
 |---|---|---|---|
