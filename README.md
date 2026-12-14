@@ -22,7 +22,7 @@ rendición.
 | Vistas del panel | [docs/diseno/](docs/diseno/) · [Figma](https://www.figma.com/design/IvQJZd5PbabKcGR444IFOz) | Las nueve pantallas, el mapa de navegación, el ciclo de un hito y la escalera de avisos |
 | Manual de uso | [PDF](docs/manual/Manual_de_uso_GPI.pdf) · [Word](docs/manual/Manual_de_uso_GPI.docx) | Paso a paso del panel y de OpenProject, con capturas de la muestra sintética |
 | Diagramas | [docs/arquitectura/diagramas/](docs/arquitectura/diagramas/) · [docs/diagramas/srs/](docs/diagramas/srs/) · [docs/diagramas/proceso_actual/](docs/diagramas/proceso_actual/) | Fuentes editables (.dot, .mmd) y exportaciones (.png, .svg), incluido el modelo BPMN del proceso actual |
-| Evaluación | [docs/externos/](docs/externos/) | Formato de consentimiento informado y formularios de la tarea cronometrada, los avisos y el SUS |
+| Evaluación | [docs/externos/](docs/externos/) | Formularios de la tarea cronometrada, los avisos y el SUS |
 | Código y pruebas | [src/gpi/](src/gpi/) · [tests/](tests/) | Unas 3.100 líneas de Python y 46 pruebas automáticas |
 
 Los PDF se generaron a partir de los archivos Word. La numeración de páginas del índice puede variar unos números
