@@ -7,13 +7,13 @@ digraph arquitectura {
 
   usuarios [label="Usuarios\n(navegador web)"];
   planilla [label="Planillas de proyectos\n(CSV normalizado)", shape=note];
-  repo     [label="Repositorio GitLab UFRO\ncódigo, configuración, docs", shape=folder];
+  repo     [label="Repositorio GitHub\ncódigo, configuración, docs", shape=folder];
 
   subgraph cluster_torre {
     label="Servidor del instituto (torre) · Docker Compose"; labeljust=l; style=dashed; color="#888888";
     c06 [label="C-06 Proxy y TLS\n(HTTPS)"];
     c02 [label="C-02 Script de carga\n(Python)"];
-    c03 [label="C-03 Avisos 15/30 días\ny resumen semanal (Python)"];
+    c03 [label="C-03 Avisos escalonados (15 a 1 días)\ny resumen semanal (Python)"];
     c01 [label="C-01 OpenProject Community 17.9\nproyectos, hitos, Gantt,\navisos por fecha, API v3", style="rounded,filled", fillcolor="#E8EEF7"];
     c04 [label="C-04 Configuración\nversionada", shape=note];
     db  [label="PostgreSQL 17", shape=cylinder];
@@ -33,7 +33,7 @@ digraph arquitectura {
   db -> c05 [style=dashed, arrowhead=none];
   c05 -> disco;
   c01 -> smtp [label=" avisos ≤ 7 días"];
-  c03 -> smtp [label=" avisos 15/30 días\n y resumen"];
+  c03 -> smtp [label=" avisos escalonados\n y resumen"];
   {rank=same; usuarios; planilla; repo}
   {rank=same; c06; c02; c03}
   {rank=same; c01; c04}

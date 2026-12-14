@@ -1,0 +1,35 @@
+digraph G {
+  rankdir=TB; newrank=true; splines=ortho; nodesep=0.3; ranksep=0.32;
+  fontname="Arial"; node [fontname="Arial", fontsize=10]; edge [fontname="Arial", fontsize=9, arrowsize=0.7];
+  subgraph cluster_ent { label="Entidad financiadora (ANID, CORFO u otra)"; labeljust=l; style=filled; fillcolor="#f4f6f8"; color="#8a96a3"; fontsize=11;
+    ini [shape=circle, label="", width=0.3, style=filled, fillcolor=white, xlabel="Proyecto\nadjudicado"];
+    e1 [shape=box, style="rounded,filled", fillcolor=white, label="Notifica la adjudicación\ny los plazos del convenio"];
+    e2 [shape=box, style="rounded,filled", fillcolor=white, label="Recibe y revisa\nla entrega"];
+  }
+  subgraph cluster_coo { label="Coordinación del Instituto"; labeljust=l; style=filled; fillcolor="#eef3f9"; color="#8a96a3"; fontsize=11;
+    c1 [shape=box, style="rounded,filled", fillcolor=white, label="Registra el proyecto\nen una planilla propia"];
+    c2 [shape=box, style="rounded,filled", fillcolor=white, label="Revisa planillas y correos\nsegún lo que recuerda"];
+    g1 [shape=diamond, style=filled, fillcolor=white, label="X", width=0.45, height=0.45, fixedsize=true, xlabel="¿Compromiso\npróximo a vencer?"];
+    c3 [shape=box, style="rounded,filled", fillcolor=white, label="Recuerda el plazo al\nejecutor por correo"];
+    c4 [shape=box, style="rounded,filled", fillcolor=white, label="Actualiza la planilla"];
+    g2 [shape=diamond, style=filled, fillcolor=white, label="X", width=0.45, height=0.45, fixedsize=true, xlabel="¿Último\ncompromiso?"];
+    c5 [shape=box, style="rounded,filled", fillcolor=white, label="Reconstruye la información\npara la dirección y el cierre"];
+    fin [shape=circle, label="", width=0.3, penwidth=3, style=filled, fillcolor=white, xlabel="Proyecto\ncerrado"];
+    pl [shape=note, style=filled, fillcolor="#fffbe6", label="Planilla\npor proyecto", fontsize=9];
+  }
+  subgraph cluster_eje { label="Ejecutor e investigador responsable"; labeljust=l; style=filled; fillcolor="#f2f8f1"; color="#8a96a3"; fontsize=11;
+    j1 [shape=box, style="rounded,filled", fillcolor=white, label="Prepara el informe o\nrenueva la boleta"];
+    j2 [shape=box, style="rounded,filled", fillcolor=white, label="Entrega en la plataforma\nde la entidad"];
+    j3 [shape=box, style="rounded,filled", fillcolor=white, label="Informa la entrega a la\ncoordinación por correo"];
+  }
+  ini -> e1 -> c1 -> c2 -> g1;
+  g1 -> c2 [xlabel="no"];
+  g1 -> c3 [xlabel="sí"];
+  c3 -> j1 -> j2 -> e2;
+  j2 -> j3 -> c4 -> g2;
+  g2 -> c2 [xlabel="no"];
+  g2 -> c5 [xlabel="sí"];
+  c5 -> fin;
+  c1 -> pl [style=dashed, arrowhead=none];
+  c4 -> pl [style=dashed, arrowhead=none];
+}

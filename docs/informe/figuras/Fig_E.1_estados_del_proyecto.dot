@@ -1,0 +1,20 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.5, ranksep=0.45];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef4ff", color="#175cd3", margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5f6b7a", arrowsize=0.7];
+  ini [shape=circle, label="", width=0.2, style=filled, fillcolor="#1f2933", color="#1f2933"];
+  prep [label="En preparación"]; post [label="Postulado"]; adj [label="Adjudicado"];
+  firma [label="Firma de convenio\ny resolución"]; proc [label="En proceso"];
+  node [fillcolor="#f2f4f7", color="#98a2b3"];
+  cierre [label="Cierre"]; term [label="Terminado"];
+  noad [label="No adjudicado"]; nopost [label="No postulado"]; noej [label="No ejecutado"];
+  ini -> prep [label="registro"]; ini -> adj [label="carga de un\nproyecto adjudicado"];
+  prep -> post [label="postulación\nenviada"]; prep -> nopost [label="no se postula"];
+  post -> adj [label="adjudicación"]; post -> noad [label="no adjudicado"];
+  adj -> firma [label="convenio\nenviado"]; firma -> proc [label="resolución\naprobada"];
+  adj -> noej [style=dashed]; firma -> noej [label="no se ejecuta", style=dashed];
+  proc -> cierre [label="término de\nejecución"]; cierre -> term [label="rendición\naceptada"];
+  leyenda [shape=note, fontsize=9.5, style=filled, fillcolor="#fdf2f8", color="#e6007e",
+           label="Azul: estados abiertos, con avisos activos.\nGris: estados cerrados; el sistema deja de avisar."];
+  { rank=same; noad; nopost; }
+}

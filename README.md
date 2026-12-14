@@ -16,7 +16,7 @@ rendición.
 
 | Documento | Archivo | Para qué sirve |
 |---|---|---|
-| Informe de titulación | [docs/informe/](docs/informe/) | Problema, metodología, resultados y discusión. La versión final se agrega al entregarla (etiqueta `entrega-final`) |
+| Informe de titulación | [docs/informe/](docs/informe/) · [figuras](docs/informe/figuras/) | Problema, metodología, resultados y discusión. La versión final se agrega al entregarla (etiqueta `entrega-final`) |
 | Especificación de requisitos (SRS), Revisión 4.1 | [PDF](docs/srs/SRS_GPI_Rev4.1.pdf) · [Word](docs/srs/SRS_GPI_Rev4.1.docx) | Requisitos RF-01 a RF-13 y RNF-01 a RNF-08, casos de uso, pruebas P-01 a P-13 y acuerdos |
 | Documento de arquitectura, Revisión 2.0 | [PDF](docs/arquitectura/Arquitectura_GPI_Rev2.0.pdf) · [Word](docs/arquitectura/Arquitectura_GPI_Rev2.0.docx) | Vistas 4+1, componentes C-01 a C-06, decisiones DA-01 a DA-09, calidad y riesgos |
 | Vistas del panel | [docs/diseno/](docs/diseno/) · [Figma](https://www.figma.com/design/IvQJZd5PbabKcGR444IFOz) | Las nueve pantallas, el mapa de navegación, el ciclo de un hito y la escalera de avisos |
