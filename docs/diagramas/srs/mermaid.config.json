@@ -1,0 +1,2 @@
+{ "theme": "neutral", "themeVariables": { "fontFamily": "Liberation Sans, Arial, sans-serif", "fontSize": "19px", "primaryColor": "#E8EEF7", "primaryBorderColor": "#444444", "lineColor": "#555555", "actorBkg": "#E8EEF7", "actorBorder": "#444444", "noteBkgColor": "#F5F5F5" },
+  "sequence": { "mirrorActors": false, "showSequenceNumbers": true, "actorMargin": 40, "messageMargin": 30 } }

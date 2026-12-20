@@ -1,0 +1,32 @@
+%% Figura 5. Secuencia de validación y carga de la planilla (RF-01, RF-02) contra la API v3 de OpenProject
+%% Generar: mmdc -i fig5_secuencia_carga.mmd -o fig5_secuencia_carga.png -c mermaid.config.json -w 1500 -s 2 -b white
+sequenceDiagram
+    autonumber
+    actor A as Administrador
+    participant C as C-02 Script de carga
+    participant O as OpenProject API v3
+    participant D as PostgreSQL
+
+    A->>C: ejecutar con planilla CSV (modo validación)
+    C->>C: validar campos, fechas, tipos de hito y responsables
+    alt planilla con errores
+        C-->>A: informe fila · campo · motivo (no escribe datos)
+    else planilla válida
+        A->>C: ejecutar con --aplicar
+        C->>O: GET /api/v3/types, /statuses, /users (token)
+        O-->>C: identificadores de tipos, estados y usuarios
+        loop por cada proyecto de la planilla
+            C->>O: GET /api/v3/projects/{código}
+            alt proyecto no existe
+                C->>O: POST /api/v3/projects
+            else proyecto existe
+                C->>O: PATCH /api/v3/projects/{id}
+            end
+            O->>D: guardar proyecto
+            loop por cada hito (clave: código + tipo + fecha)
+                C->>O: POST /api/v3/projects/{id}/work_packages si el hito no existe
+                O->>D: guardar hito
+            end
+        end
+        C-->>A: registro de carga (creados, actualizados, omitidos)
+    end

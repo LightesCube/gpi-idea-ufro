@@ -1,0 +1,42 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.55, bgcolor="white", pad=0.3, compound=true];
+  node  [fontname="Helvetica", fontsize=10.5, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#5f6b7a", margin="0.14,0.08"];
+  edge  [fontname="Helvetica", fontsize=9, color="#5f6b7a", arrowsize=0.7];
+
+  usuario [label="Usuarios del instituto\n(navegador)", fillcolor="#fdf2f8", color="#e6007e"];
+  smtp [label="SMTP institucional\n(puerto 587)", style="rounded,dashed,filled", fillcolor="#f2f4f7"];
+  admin [label="Administrador\n(SSH, puerto 22)", fillcolor="#f2f4f7"];
+
+  subgraph cluster_vps {
+    label="Servidor virtual de la universidad · Ubuntu Server 24.04 LTS · 4 vCPU · 8 GB RAM · 100 GB SSD"; labeljust=l;
+    style="rounded"; color="#344054"; fontcolor="#344054";
+    subgraph cluster_front {
+      label="red frontend"; style="rounded,dashed"; color="#98a2b3"; fontcolor="#667085";
+      proxy [label="proxy (Caddy)\n:80 / :443", fillcolor="#eef4ff", color="#175cd3"];
+    }
+    subgraph cluster_back {
+      label="red backend"; style="rounded,dashed"; color="#98a2b3"; fontcolor="#667085";
+      web [label="web\nOpenProject 17.9.7", fillcolor="#eef4ff", color="#175cd3"];
+      worker [label="worker\ntareas en segundo plano", fillcolor="#eef4ff", color="#175cd3"];
+      cron [label="cron\ntareas periódicas", fillcolor="#eef4ff", color="#175cd3"];
+      hocus [label="hocuspocus\nedición colaborativa", fillcolor="#eef4ff", color="#175cd3"];
+      db [label="db\nPostgreSQL 17", shape=cylinder, fillcolor="#eef4ff", color="#175cd3"];
+      cache [label="cache\nmemcached", fillcolor="#eef4ff", color="#175cd3"];
+      panel [label="panel (GPI)\n:8090", fillcolor="#fdf2f8", color="#e6007e"];
+      prog [label="programador (GPI)\navisos 08:00", fillcolor="#fdf2f8", color="#e6007e"];
+      gpi [label="gpi (herramientas)\ncargar · consultas · pruebas", fillcolor="#fdf2f8", color="#e6007e", style="rounded,dashed,filled"];
+    }
+    pgdata [label="volumen pgdata", shape=folder, fillcolor="#f9fafb"];
+    opdata [label="volumen opdata\n(adjuntos)", shape=folder, fillcolor="#f9fafb"];
+    resp [label="carpeta respaldos/", shape=folder, fillcolor="#f9fafb"];
+  }
+
+  usuario -> proxy [label="HTTPS 443"];
+  admin -> gpi [label="./gpi …", style=dashed];
+  proxy -> web; proxy -> hocus; proxy -> panel [label="/panel"];
+  web -> db; worker -> db; cron -> db; web -> cache;
+  panel -> web [label="API v3", color="#e6007e"]; prog -> web [label="API v3", color="#e6007e"]; gpi -> web [color="#e6007e"];
+  db -> pgdata [arrowhead=none, style=dotted]; web -> opdata [arrowhead=none, style=dotted];
+  prog -> smtp [label="avisos"]; worker -> smtp [label="correo nativo", style=dashed];
+  gpi -> resp [label="./gpi respaldo", style=dashed];
+}

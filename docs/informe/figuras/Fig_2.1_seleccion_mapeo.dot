@@ -1,0 +1,19 @@
+digraph G {
+  rankdir=TB; nodesep=0.5; ranksep=0.45; splines=ortho; newrank=true;
+  node [fontname="DejaVu Sans", shape=box, style="rounded", penwidth=1.6, width=4.6, margin="0.3,0.18", fontsize=13];
+  edge [color="#333333", penwidth=1.3];
+  a [label=<<b>Identificación</b><br/><font point-size="10">Scopus = 79 · Web of Science = 104 · IEEE Xplore = 225</font><br/>Registros identificados: 408>];
+  b [label=<<b>Eliminación de duplicados</b><br/><font point-size="10">13 por DOI exacto · 5 por título normalizado y año</font><br/>Candidatos únicos: 390>];
+  c [label=<<b>Filtro por tipo de documento</b><br/><font point-size="10">Solo artículos de revista y de conferencia</font><br/>Documentos: 240>];
+  d [label=<<b>Cribado etapa 1</b><br/><font point-size="10">Título, resumen y palabras clave</font><br/>Candidatos: 66>];
+  e [label=<<b>Cribado etapa 2</b><br/><font point-size="10">Resumen completo frente a criterios de inclusión</font><br/><b>Estudios incluidos: 22</b>>, style="rounded,filled", fillcolor="#e6e6e6", penwidth=2.4];
+  node [style="rounded,dashed", width=2.4, fontsize=10, color="#555555"];
+  xa [label="Excluidos: 18 duplicados"];
+  xb [label="Excluidos: 150\n(otros tipos de documento)"];
+  xc [label="Excluidos: 174"];
+  xd [label="Excluidos: 44"];
+  a -> b -> c -> d -> e;
+  edge [color="#555555", penwidth=1.0];
+  a -> xa; b -> xb; c -> xc; d -> xd;
+  {rank=same; a; xa} {rank=same; b; xb} {rank=same; c; xc} {rank=same; d; xd}
+}

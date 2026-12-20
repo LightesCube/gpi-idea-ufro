@@ -1,0 +1,28 @@
+digraph G {
+  rankdir=LR; splines=true; nodesep=0.25; ranksep=1.4;
+  node [fontname="Arial", fontsize=12]; edge [arrowhead=none, color="#555555", penwidth=1.2];
+  coord [label="Coordinación", shape=box, style=rounded];
+  ejec  [label="Ejecutor", shape=box, style=rounded];
+  admin [label="Administrador", shape=box, style=rounded];
+  plan  [label="Planificador\n(tiempo)", shape=box, style="rounded,dashed"];
+  subgraph cluster_gpi { label="GPI"; fontname="Arial"; fontsize=13; color="#888888"; penwidth=1.2;
+    node [shape=ellipse, width=2.6];
+    cu02 [label="CU-02 Registrar proyecto\nadjudicado"];
+    cu03 [label="CU-03 Cambiar estado\ndel proyecto"];
+    cu07 [label="CU-07 Generar informe\nde cartera"];
+    cu06 [label="CU-06 Consultar\nla cartera"];
+    cu04 [label="CU-04 Registrar y cumplir\nhitos"];
+    cu01 [label="CU-01 Cargar proyectos\nexistentes"];
+    cu05 [label="CU-05 Informar saldo y\nadjuntar documentos"];
+    cu09 [label="CU-09 Gestionar usuarios\ny respaldos"];
+    cu08 [label="CU-08 Enviar alertas\ny resumen semanal"];
+    {rank=same; cu02; cu03; cu07; cu06; cu04; cu01; cu05; cu09; cu08}
+    cu02 -> cu03 -> cu07 -> cu06 -> cu04 -> cu01 -> cu05 -> cu09 -> cu08 [style=invis];
+  }
+  {rank=same; coord; ejec; admin; plan}
+  coord -> ejec -> admin -> plan [style=invis];
+  coord -> {cu02 cu03 cu07 cu06 cu01};
+  ejec -> {cu06 cu04 cu05};
+  admin -> {cu01 cu09};
+  plan -> cu08;
+}

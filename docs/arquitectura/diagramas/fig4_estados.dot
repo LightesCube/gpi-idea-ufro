@@ -1,0 +1,15 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", bgcolor="white", pad=0.3, nodesep=0.5];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#5f6b7a", margin="0.2,0.12"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#5f6b7a", arrowsize=0.7];
+  ini [shape=circle, label="", width=0.22, style=filled, fillcolor="#1f2933"];
+  fin [shape=doublecircle, label="", width=0.18, style=filled, fillcolor="#1f2933"];
+  a [label="Adjudicado"]; f [label="Firma de convenio\ny resolución"]; e [label="En proceso", fillcolor="#eef4ff", color="#175cd3"];
+  c [label="Cierre", fillcolor="#f2f4f7"];
+  ini -> a [label="carga o registro"];
+  a -> f [label="convenio enviado"]; f -> e [label="resolución aprobada"]; e -> c [label="informe final\ny cierre"];
+  c -> fin;
+  nota [shape=note, fontsize=9.5, fillcolor="#fdf2f8", color="#e6007e", label="Avisos activos en Adjudicado, Firma y En proceso.\nAl pasar a Cierre (planilla o panel) se detienen.\nEl informe de cierre se genera desde 30 días antes del término."];
+  { rank=same; ini; a; f; e; c; fin; }
+  e -> nota [style=dotted, arrowhead=none];
+}

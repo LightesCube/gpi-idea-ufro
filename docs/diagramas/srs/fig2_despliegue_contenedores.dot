@@ -1,0 +1,60 @@
+// Figura 2. Despliegue de OpenProject 17 con Docker Compose en la torre del instituto
+// Fuente: opf/openproject-docker-compose, rama stable/17 (docker-compose.yml y docker-compose.control.yml)
+// Generar: dot -Tpng -Gdpi=200 fig2_despliegue_contenedores.dot -o fig2_despliegue_contenedores.png
+digraph despliegue {
+  graph [rankdir=TB, fontname="Liberation Sans", fontsize=16, nodesep=0.3, ranksep=0.42, pad=0.2, newrank=true];
+  node  [shape=box, style="rounded", fontname="Liberation Sans", fontsize=15.5, color="#444444", penwidth=1.3, margin="0.16,0.07"];
+  edge  [fontname="Liberation Sans", fontsize=13.5, color="#555555", penwidth=1.2, arrowsize=0.8];
+
+  usuarios [label="Usuarios\n(navegador web)"];
+  smtp     [label="Correo UFRO\n(SMTP con TLS)"];
+
+  subgraph cluster_torre {
+    label="Torre del instituto · Ubuntu Server · Docker Engine + Compose"; labeljust=l; style=dashed; color="#888888"; fontsize=16;
+
+    tls     [label="Terminación TLS (C-06)\nHTTPS hacia los usuarios"];
+    propios [label="Componentes propios\nC-02 carga · C-03 resumen\n(Python, cron del host)"];
+
+    subgraph cluster_front {
+      label="red frontend"; labeljust=l; style=dotted; color="#999999"; fontsize=13.5;
+      proxy [label="proxy\nCaddy · puerto 8080"];
+      hocus [label="hocuspocus\nedición colaborativa"];
+    }
+
+    subgraph cluster_back {
+      label="red backend (no expuesta)"; labeljust=l; style=dotted; color="#999999"; fontsize=13.5;
+      web    [label="web\nOpenProject 17.9 (Rails)\ninterfaz y API v3", style="rounded,filled", fillcolor="#E8EEF7"];
+      worker [label="worker\nsegundo plano y correo"];
+      cron   [label="cron\navisos por fecha"];
+      seeder [label="seeder\nmigraciones iniciales", style="rounded,dashed"];
+      cache  [label="cache\nmemcached", shape=cylinder, style=""];
+      db     [label="db\nPostgreSQL 17", shape=cylinder, style=""];
+    }
+
+    autoheal [label="autoheal\nreinicio por\nchequeo de salud"];
+    vol      [label="volúmenes pgdata · opdata\n/var/openproject/assets", shape=folder, style=""];
+    backup   [label="backup (C-05)\ndocker-compose.control.yml", style="rounded,dashed"];
+  }
+
+  disco [label="Disco de respaldo", shape=cylinder, style=""];
+
+  usuarios -> tls [label=" HTTPS"];
+  tls -> proxy [label=" HTTP interno"];
+  propios -> proxy [label=" API v3 + token"];
+  proxy -> web;
+  proxy -> hocus [style=dashed];
+  autoheal -> web [style=dashed];
+  web -> cache;
+  web -> db; worker -> db; cron -> db;
+  seeder -> db [style=dashed];
+  db -> vol [style=dotted, arrowhead=none];
+  vol -> backup [style=dashed];
+  backup -> disco;
+  worker -> smtp [label=" avisos ≤ 7 días"];
+  propios -> smtp [label=" avisos 15/30 días\n y resumen"];
+
+  {rank=same; usuarios; smtp}
+  {rank=same; tls; propios}
+  {rank=same; proxy; hocus; autoheal}
+  {rank=same; worker; web; cron; seeder}
+}

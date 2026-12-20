@@ -1,0 +1,17 @@
+.env
+resultados/*
+!resultados/.gitkeep
+respaldos/*
+!respaldos/.gitkeep
+infra/openproject/backups/
+__pycache__/
+.pytest_cache/
+.DS_Store
+# Planillas reales del instituto: no se versionan (OR-01)
+datos/*.csv
+!datos/plantilla.csv
+!datos/muestra_sintetica.csv
+# Correos de los destinatarios de avisos: datos personales, no se versionan
+datos/destinatarios.json
+# Usuarios del panel (claves derivadas con PBKDF2): no se versionan
+datos/usuarios.json
